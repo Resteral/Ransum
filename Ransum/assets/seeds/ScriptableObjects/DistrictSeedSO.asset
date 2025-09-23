@@ -1,0 +1,12 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(menuName = "Fantasy/Seed/DistrictSeed")]
+public class DistrictSeedSO : ScriptableObject
+{
+    public string districtId;
+    public string districtName;
+    public string cityId;
+    public List<string> themes;
+    [TextArea] public string lore;
+}
