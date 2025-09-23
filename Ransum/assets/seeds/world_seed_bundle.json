@@ -1,0 +1,31 @@
+{
+  "cities": [
+    {
+      "cityId": "city_ransum",
+      "name": "Ransum",
+      "role": "Coastal trading hub and mining guild capital",
+      "vibe": "Arcane-industrial, sun-kissed quay, tidal markets",
+      "districts": ["dist_gilded_quay","dist_ironroot","dist_moonwell","dist_seabright_docks","dist_echo_ward"],
+      "factions": ["faction_speca_industries","faction_riverkeep_forgeworks","faction_seeder_agris","faction_astra_harbor"]
+    }
+  ],
+  "districts": [
+    { "districtId": "dist_gilded_quay", "name": "Gilded Quay", "cityId": "city_ransum", "themes": ["Trade","Market","Enchanted Goods"], "lore": "Enchanted stalls line the quay where ships unload dreams and ore." },
+    { "districtId": "dist_ironroot", "name": "Ironroot District", "cityId": "city_ransum", "themes": ["Mining","Forgeworld"], "lore": "Ore veins thread through ironwood towers; the blacksmiths are legend." },
+    { "districtId": "dist_moonwell", "name": "Moonwell District", "cityId": "city_ransum", "themes": ["Magic","Research"], "lore": "A glowpool fuels runic labs and night-market alchemy." },
+    { "districtId": "dist_seabright_docks", "name": "Seabright Docks", "cityId": "city_ransum", "themes": ["Naval","Fishing"], "lore": "Whispers of sailors and tide-pools; ships hum with runes." },
+    { "districtId": "dist_echo_ward", "name": "Echo Ward", "cityId": "city_ransum", "themes": ["Residential","Entertainment"], "lore": "Taverns and stages echo with stories of luck and loss." }
+  ],
+  "factions": [
+    { "factionId": "faction_speca_industries", "name": "Speca Industries", "domain": ["Arcane-Tech Research","Enchanted Alloys"], "influence": 0.85, "lore": "A megacorporate-esque guild weaving magic into metal." },
+    { "factionId": "faction_riverkeep_forgeworks", "name": "Riverkeep Forgeworks", "domain": ["Blacksmithing","Ore Refinement"], "influence": 0.72, "lore": "Forgewights along the river forge legendary tools." },
+    { "factionId": "faction_seeder_agris", "name": "Seeder Agris", "domain": ["Magical Seeds","Harvest Rituals"], "influence": 0.60, "lore": "Seeds carry ancient formulas; harvests shape fate." },
+    { "factionId": "faction_astra_harbor", "name": "Astra Harbor Consortium", "domain": ["Trade","Artifact Exchange"], "influence": 0.65, "lore": "Caravans of curiosities cross the harbor under starlight." }
+  ],
+  "loreSnippets": [
+    { "key": "ransum_intro", "text": "Ransum stands where tidal winds bend fortune; runes glow on the quay as ships pull up luck." },
+    { "key": "seeder_agris_seed", "text": "Seeds of power sprout in glass domes; every harvest hums with latent potential." },
+    { "key": "speca_rune_alloy", "text": "Speca's alloys hum with captured stars; their edges cut not just iron but fate." },
+    { "key": "moonwell_magic", "text": "Moonwell's glow arranges the night into patterns only scholars read." }
+  ]
+}

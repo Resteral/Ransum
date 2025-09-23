@@ -1,0 +1,12 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(menuName = "Fantasy/Seed/FactionSeed")]
+public class FactionSeedSO : ScriptableObject
+{
+    public string factionId;
+    public string name;
+    public List<string> domain;
+    public float influence;
+    [TextArea] public string lore;
+}

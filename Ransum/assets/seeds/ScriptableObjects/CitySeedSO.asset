@@ -1,0 +1,13 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(menuName = "Fantasy/Seed/CitySeed")]
+public class CitySeedSO : ScriptableObject
+{
+    public string cityId;
+    public string cityName;
+    public string role;
+    public string vibe;
+    public List<string> districtIds;
+    public List<string> factionIds;
+}
