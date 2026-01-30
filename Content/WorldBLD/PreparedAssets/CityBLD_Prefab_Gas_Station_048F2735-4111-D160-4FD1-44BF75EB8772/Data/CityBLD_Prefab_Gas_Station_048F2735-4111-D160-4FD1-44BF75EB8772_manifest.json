@@ -1,0 +1,535 @@
+{
+	"RootAssetID": "048F27354111D1604FD144BF75EB8772",
+	"AssetName": "CityBLD Prefab Gas Station",
+	"CollectionName": "",
+	"Dependencies": [
+		{
+			"UniqueID": "8C417AB04D7CC18B52DFAE97A22712EC",
+			"AssetName": "BP_CityBLD_Prefab_Gas_Station",
+			"AssetType": "Blueprints",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Blueprints/BP_CityBLD_Prefab_Gas_Station.BP_CityBLD_Prefab_Gas_Station",
+			"SHA1Hash": "6217a3b9ffb22e28450b4814ab0ffb5246094a1a",
+			"FileSize": 133153
+		},
+		{
+			"UniqueID": "2EF329224C666097712D7382037B44B6",
+			"AssetName": "MI_Light_Glass",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_Light_Glass.MI_Light_Glass",
+			"SHA1Hash": "215515a50eaba65c84450b0e6271b48417c9a22d",
+			"FileSize": 9496
+		},
+		{
+			"UniqueID": "6F5014CE48434DEEC933DBB2565DFB4F",
+			"AssetName": "MM_Glass",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MM_Glass.MM_Glass",
+			"SHA1Hash": "3fdf2b3f600b1dee3f8171cb356afd6503ba47c9",
+			"FileSize": 13720
+		},
+		{
+			"UniqueID": "BDDB1E6A4DB87B19A161F1B46714123B",
+			"AssetName": "SM_Roof",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Roof.SM_Roof",
+			"SHA1Hash": "10ebd43dff20d51bc176f4680cf4222895afd4e6",
+			"FileSize": 218127
+		},
+		{
+			"UniqueID": "84DF84CA46E896B46BA575BE9149F9B0",
+			"AssetName": "MI_PetrolPumpStructure_V2",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_PetrolPumpStructure_V2.MI_PetrolPumpStructure_V2",
+			"SHA1Hash": "a6583dde0faee16e850592aac0121c80ad5457d1",
+			"FileSize": 19425
+		},
+		{
+			"UniqueID": "484CDAB9437F580BA8B645B77D05584E",
+			"AssetName": "T_PetrolPumpStructure_V2_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V2_ORM.T_PetrolPumpStructure_V2_ORM",
+			"SHA1Hash": "20c062291e777a3f3af1ab5ba61229cc8a881c2a",
+			"FileSize": 16534469
+		},
+		{
+			"UniqueID": "8E0D5FA14347408D9D8B269E2D43023F",
+			"AssetName": "T_PetrolPumpStructure_V2_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V2_Normal.T_PetrolPumpStructure_V2_Normal",
+			"SHA1Hash": "933e4073cf40b6111bd3f4327863c5ae22c7b227",
+			"FileSize": 1874649
+		},
+		{
+			"UniqueID": "398637044EFBAE19D32616B373AC240D",
+			"AssetName": "T_PetrolPumpStructure_V2_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V2_Emissive.T_PetrolPumpStructure_V2_Emissive",
+			"SHA1Hash": "d9ee9998cc6befd82fda6b60ecda9919f9eb157d",
+			"FileSize": 76621
+		},
+		{
+			"UniqueID": "5421AD05472E9588B0D6AD8A019BAE08",
+			"AssetName": "T_PetrolPumpStructure_V2_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V2_Albedo.T_PetrolPumpStructure_V2_Albedo",
+			"SHA1Hash": "05c2f2c98c17b1a3c9d8a535b72e1115cb3e8b54",
+			"FileSize": 20668366
+		},
+		{
+			"UniqueID": "4BD1272B4CC11BAE38ED1E8D4AB84C98",
+			"AssetName": "MM_CityBLD",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MM_CityBLD.MM_CityBLD",
+			"SHA1Hash": "357b6ef39194751c9b32303a9e996508d207bd59",
+			"FileSize": 262024
+		},
+		{
+			"UniqueID": "F237D8684D164A3AFB1CD292D5CDE463",
+			"AssetName": "T_Stone_Tiles_vbulcdkfw_2K_N",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Stone_Tiles_vbulcdkfw_2K_N.T_Stone_Tiles_vbulcdkfw_2K_N",
+			"SHA1Hash": "4ca07dfb4b54806530f17ee03eeee451a17665de",
+			"FileSize": 17723484
+		},
+		{
+			"UniqueID": "1C14B8684D673BC138145390F44E295B",
+			"AssetName": "T_Stone_Tiles_vbulcdkfw_2K_D",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Stone_Tiles_vbulcdkfw_2K_D.T_Stone_Tiles_vbulcdkfw_2K_D",
+			"SHA1Hash": "490f4c24859da4def12caa2e4de00612ebc43592",
+			"FileSize": 20363027
+		},
+		{
+			"UniqueID": "E91A103B41653A3792168ABEEC6B23B7",
+			"AssetName": "MF_WorldAlignedTexture_Offset",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MF_WorldAlignedTexture_Offset.MF_WorldAlignedTexture_Offset",
+			"SHA1Hash": "b00dca1262ed207f9e6b5e8751cd5825ef94ef49",
+			"FileSize": 42358
+		},
+		{
+			"UniqueID": "C5848C5349FA967DEB4D29B78A05887C",
+			"AssetName": "MF_MapAdjustments",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MF_MapAdjustments.MF_MapAdjustments",
+			"SHA1Hash": "87e0d11a86ee840f2fe566a13da82d6c530af2a0",
+			"FileSize": 45361
+		},
+		{
+			"UniqueID": "4EB734EB45493B6B5D75CEA6C3D06E25",
+			"AssetName": "Black",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/Black.Black",
+			"SHA1Hash": "6898f20b16cc9d8f4e05fe00dd259d4e1017165f",
+			"FileSize": 4414
+		},
+		{
+			"UniqueID": "4EDCDEFA411AAD9C6492E7A48E147732",
+			"AssetName": "T_PaintedStone_N",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PaintedStone_N.T_PaintedStone_N",
+			"SHA1Hash": "b96e1a2e85995d9a5198ca6768f495a1d6ef2521",
+			"FileSize": 1557393
+		},
+		{
+			"UniqueID": "81E480D14C035369A015869A1EC0D8EC",
+			"AssetName": "T_MASK2",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_MASK2.T_MASK2",
+			"SHA1Hash": "d32ae8a4f3aae90d49906a1ae557819a93240a51",
+			"FileSize": 1356166
+		},
+		{
+			"UniqueID": "696B41474E624E12BD7A769B90C7297E",
+			"AssetName": "T_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Emissive.T_Emissive",
+			"SHA1Hash": "3ed95a75f52bba665ea375ba1b970dff7ca4c9bf",
+			"FileSize": 7765
+		},
+		{
+			"UniqueID": "C8A26BF44AB01B3E900970B5B9D16F59",
+			"AssetName": "T_StoneTiles_vbulcdkfw_2K_ORDp",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_StoneTiles_vbulcdkfw_2K_ORDp.T_StoneTiles_vbulcdkfw_2K_ORDp",
+			"SHA1Hash": "7cccb41003bb7804b05b3d0bdefbb26f176e57f3",
+			"FileSize": 11184969
+		},
+		{
+			"UniqueID": "837C092546F327EB31DC028577FA013C",
+			"AssetName": "T_PaintedStone_White_C",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PaintedStone_White_C.T_PaintedStone_White_C",
+			"SHA1Hash": "a9d2ec302849f989d5a87eb14df534447f0dc0c2",
+			"FileSize": 20622595
+		},
+		{
+			"UniqueID": "D86EF8054A6D39071AC1DCA6DA7A72A6",
+			"AssetName": "T_Micro_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Micro_Normal.T_Micro_Normal",
+			"SHA1Hash": "f346826b86f1253ac279b3617c699a090c0a872a",
+			"FileSize": 9490532
+		},
+		{
+			"UniqueID": "CB27C16B49BF5ED2C4550CA706A630FD",
+			"AssetName": "T_AsphaltNoise_packedB",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_AsphaltNoise_packedB.T_AsphaltNoise_packedB",
+			"SHA1Hash": "9fc07a9b093e69a0eb2c61c4c0d8768c2f7099c7",
+			"FileSize": 7166526
+		},
+		{
+			"UniqueID": "E4325BFA473FAFDAA3D9F2AB44C5D219",
+			"AssetName": "T_AsphaltNoise_packedA_Virtual",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_AsphaltNoise_packedA_Virtual.T_AsphaltNoise_packedA_Virtual",
+			"SHA1Hash": "8f3b1a7cf12ad80ee3efb9345a5b7223e068cf07",
+			"FileSize": 40281443
+		},
+		{
+			"UniqueID": "88DD30C44600FA0FC1A59198B5DB0AE7",
+			"AssetName": "SM_Pillar",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Pillar.SM_Pillar",
+			"SHA1Hash": "21ededc7b74e48064d60850087feca9b34e40ad1",
+			"FileSize": 36075
+		},
+		{
+			"UniqueID": "71E7D8BE46B2AE9C8A78B09D9A07C60B",
+			"AssetName": "MI_PetrolPumpStructure_V1",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_PetrolPumpStructure_V1.MI_PetrolPumpStructure_V1",
+			"SHA1Hash": "86c9b84f36aa0f649ef14efe57a3556f3a6698b8",
+			"FileSize": 17217
+		},
+		{
+			"UniqueID": "B24C6F7E4BB9408C44A89B9A954A43D2",
+			"AssetName": "T_PetrolPumpStructure_V1_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V1_ORM.T_PetrolPumpStructure_V1_ORM",
+			"SHA1Hash": "a6d528b063f37aa9c2887ff8ba360ab130fd348f",
+			"FileSize": 15276136
+		},
+		{
+			"UniqueID": "718A24424D0B2D4778C2DF8E628072F3",
+			"AssetName": "T_PetrolPumpStructure_V1_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V1_Normal.T_PetrolPumpStructure_V1_Normal",
+			"SHA1Hash": "7371f71c5e3e344e2839820105d32f94099ca1e2",
+			"FileSize": 2362762
+		},
+		{
+			"UniqueID": "83A106624A98D0A728A5A7A2C4B32191",
+			"AssetName": "T_PetrolPumpStructure_V1_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_PetrolPumpStructure_V1_Albedo.T_PetrolPumpStructure_V1_Albedo",
+			"SHA1Hash": "52575134a1e31a2740787ae715df7d4b5820ba5f",
+			"FileSize": 23952384
+		},
+		{
+			"UniqueID": "7589429044C3948E8D2494982D8D7664",
+			"AssetName": "SM_MedianTile",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_MedianTile.SM_MedianTile",
+			"SHA1Hash": "11d0079e4fecc5ce516fe73fa476c56e8c4e7211",
+			"FileSize": 70732
+		},
+		{
+			"UniqueID": "B2EE434E4E2B5BDCCB52169A06F14BDD",
+			"AssetName": "SM_Light",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Light.SM_Light",
+			"SHA1Hash": "299b765ebd73490dcecf1227e59114e03f51aa87",
+			"FileSize": 57557
+		},
+		{
+			"UniqueID": "7F0A470C4ACE9B5C2CB4FBBB9B859FE2",
+			"AssetName": "MI_StreetLamp",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_StreetLamp.MI_StreetLamp",
+			"SHA1Hash": "aca993f13287b21a3e9796357be38dfe4bc3c900",
+			"FileSize": 18086
+		},
+		{
+			"UniqueID": "1D7B29334C35A80019FE4AA2DBE45D53",
+			"AssetName": "T_Light_StreetLamp_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Light_StreetLamp_ORM.T_Light_StreetLamp_ORM",
+			"SHA1Hash": "6e3f43ccf964dbceddc98935bd2a2daff420e55b",
+			"FileSize": 11005469
+		},
+		{
+			"UniqueID": "CDC866D94FC22B3F1FCB7A8393C3FCA9",
+			"AssetName": "T_Light_StreetLamp_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Light_StreetLamp_Normal.T_Light_StreetLamp_Normal",
+			"SHA1Hash": "bd37a39d61551fad86cfe5aeab059c9b7e16d4f4",
+			"FileSize": 816530
+		},
+		{
+			"UniqueID": "D24B09D840BF425F15E0A1AD967B43BD",
+			"AssetName": "T_Light_StreetLamp_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Light_StreetLamp_Emissive.T_Light_StreetLamp_Emissive",
+			"SHA1Hash": "50db9913093e544d12d8bd7701d6d6a27b9f53b3",
+			"FileSize": 313660
+		},
+		{
+			"UniqueID": "47695B194E3324496B699F8217B96247",
+			"AssetName": "T_Light_StreetLamp_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Light_StreetLamp_Albedo.T_Light_StreetLamp_Albedo",
+			"SHA1Hash": "0d68a82b275c8756806961c1c42c50608cd87219",
+			"FileSize": 8736870
+		},
+		{
+			"UniqueID": "0E422C0D430F730516DC11B779970238",
+			"AssetName": "SM_GasDispenser",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_GasDispenser.SM_GasDispenser",
+			"SHA1Hash": "9472868a171f15e69ea2426270a6e06904e620cf",
+			"FileSize": 646420
+		},
+		{
+			"UniqueID": "DB7EAFBE4EEF17664DD67992583F9EBD",
+			"AssetName": "MI_GasDispenser",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_GasDispenser.MI_GasDispenser",
+			"SHA1Hash": "9d1475376210cd4a605fd3c94d9b4610b7a5e82b",
+			"FileSize": 20427
+		},
+		{
+			"UniqueID": "FA1243774A7B00A5F1A470BB1FCA0F68",
+			"AssetName": "T_GasDispenser_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_GasDispenser_ORM.T_GasDispenser_ORM",
+			"SHA1Hash": "9040b5b271a703bc850e2e9830dda8773b01a99d",
+			"FileSize": 12870024
+		},
+		{
+			"UniqueID": "0B23A4FC4AA9067B63601DACAE767B9E",
+			"AssetName": "T_GasDispenser_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_GasDispenser_Normal.T_GasDispenser_Normal",
+			"SHA1Hash": "b6acd6f3aed662db314eec25ed9cd3fd52b6f2b1",
+			"FileSize": 25625291
+		},
+		{
+			"UniqueID": "0027622F43FBFF8CB2A4418BC4B3E747",
+			"AssetName": "T_GasDispenser_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_GasDispenser_Emissive.T_GasDispenser_Emissive",
+			"SHA1Hash": "68e90b71883fb584e61b75c4fc60f9617921d465",
+			"FileSize": 69734
+		},
+		{
+			"UniqueID": "9EEE63934BAE6F09E7179A8EAB130392",
+			"AssetName": "T_GasDispenser_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_GasDispenser_Albedo.T_GasDispenser_Albedo",
+			"SHA1Hash": "fa59baa73af13d5f2f55414612fb5c3aca02c6e3",
+			"FileSize": 17778566
+		},
+		{
+			"UniqueID": "28BCE5D6478525DC7E01F2A9B39F2641",
+			"AssetName": "SM_FuelSign_6",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_6.SM_FuelSign_6",
+			"SHA1Hash": "5f5cb11151e491d699ce2e464c552b86e2bddfe4",
+			"FileSize": 36787
+		},
+		{
+			"UniqueID": "FCD1EB304CFCAE297E112B8E554CE604",
+			"AssetName": "SM_FuelSign_5",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_5.SM_FuelSign_5",
+			"SHA1Hash": "a2ed14d270094a749f44c939f58b10c2007b4bde",
+			"FileSize": 36132
+		},
+		{
+			"UniqueID": "E16E3C5D4DCC65174BE90FBA7157E322",
+			"AssetName": "SM_FuelSign_4",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_4.SM_FuelSign_4",
+			"SHA1Hash": "594fb9c94dabc34d6352ce3118b0f53aca9680e3",
+			"FileSize": 36411
+		},
+		{
+			"UniqueID": "DD2D2ADD4F93836A9E0BF3ACEAAC4D94",
+			"AssetName": "SM_FuelSign_3",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_3.SM_FuelSign_3",
+			"SHA1Hash": "84af8ed66ad71089f8d2ae45cb911734fd749acf",
+			"FileSize": 36199
+		},
+		{
+			"UniqueID": "6C41EBF64BC93811C3203B9C47D17258",
+			"AssetName": "SM_FuelSign_2",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_2.SM_FuelSign_2",
+			"SHA1Hash": "64d11ecd556b4215ab357229e0886496e053e535",
+			"FileSize": 36511
+		},
+		{
+			"UniqueID": "78B8C7784DC2FF82EF813FA7436AE067",
+			"AssetName": "SM_FuelSign_1",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_FuelSign_1.SM_FuelSign_1",
+			"SHA1Hash": "c71a5b5695bbe3f205f9e2b9ec0bf7932d9bfe9b",
+			"FileSize": 36549
+		},
+		{
+			"UniqueID": "4B52AD1E4A04183881A7CE807EFD9B22",
+			"AssetName": "SM_Foodstand",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Foodstand.SM_Foodstand",
+			"SHA1Hash": "ae5a56c4690573f06d227a4b8737bc7e8f4ba9d0",
+			"FileSize": 48587
+		},
+		{
+			"UniqueID": "6138BB944B0D8F88CD7610A81050BB12",
+			"AssetName": "MI_FoodStand_V1",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_FoodStand_V1.MI_FoodStand_V1",
+			"SHA1Hash": "5c01db54068129efbdaf47200f287fd7e03fe4f9",
+			"FileSize": 16967
+		},
+		{
+			"UniqueID": "3DFDFBBD494532833B2E939B510E48A3",
+			"AssetName": "T_Foodstand_V1_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Foodstand_V1_ORM.T_Foodstand_V1_ORM",
+			"SHA1Hash": "e8f6d7dc1e0ce91182fddeb870459d80e998743c",
+			"FileSize": 15964141
+		},
+		{
+			"UniqueID": "F634A2A4467D2F29BB1D2D90E419915C",
+			"AssetName": "T_Foodstand_V1_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Foodstand_V1_Albedo.T_Foodstand_V1_Albedo",
+			"SHA1Hash": "a49bc7df28f02585c94b66d8e9650713b1b6e378",
+			"FileSize": 22654873
+		},
+		{
+			"UniqueID": "680EFACA40DAB2B92215B29276EBB578",
+			"AssetName": "T_FoodstandV1_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_FoodstandV1_Normal.T_FoodstandV1_Normal",
+			"SHA1Hash": "733cc2882db2ed50976963ba5cdb4ae2d0d6d038",
+			"FileSize": 11847631
+		},
+		{
+			"UniqueID": "34443F7E4B6B9E49E8AC83B6A020A528",
+			"AssetName": "MI_FoodStand_V2",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_FoodStand_V2.MI_FoodStand_V2",
+			"SHA1Hash": "2aeb8bdb2106cab0e65b45646310dd713faa6dce",
+			"FileSize": 16514
+		},
+		{
+			"UniqueID": "5972A89C402D8EEADAC648BCA72A1650",
+			"AssetName": "T_Foodstand_V2_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Foodstand_V2_ORM.T_Foodstand_V2_ORM",
+			"SHA1Hash": "07ad6449b0852abccdde37075a46a37da4db8f4f",
+			"FileSize": 15110876
+		},
+		{
+			"UniqueID": "73C7EF3547FA03BFBAE196B9B7A3B8AC",
+			"AssetName": "T_Foodstand_V2_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Foodstand_V2_Normal.T_Foodstand_V2_Normal",
+			"SHA1Hash": "5af9d719b474e644f99d23af558af2804015fbb0",
+			"FileSize": 12617472
+		},
+		{
+			"UniqueID": "BD623AEA43C7BE7F2C8CCE930215915A",
+			"AssetName": "T_Foodstand_V2_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Foodstand_V2_Albedo.T_Foodstand_V2_Albedo",
+			"SHA1Hash": "6efd6e1952dc5d71a13610a55f8219d8952a4247",
+			"FileSize": 20225094
+		},
+		{
+			"UniqueID": "6216C30546B16E0E8A47A79D0DE1ACB6",
+			"AssetName": "SM_Cone",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Cone.SM_Cone",
+			"SHA1Hash": "8c8968134763c4ca56e3f498fe3d3436e9979fbf",
+			"FileSize": 44805
+		},
+		{
+			"UniqueID": "0DEB71FB49E6D2C91A0419BC6A4C0F6E",
+			"AssetName": "MI_Cone",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_Cone.MI_Cone",
+			"SHA1Hash": "7e7222750dd50815bc2c30339f6ff6da37fb6de7",
+			"FileSize": 16546
+		},
+		{
+			"UniqueID": "130B85E24D7A0DED5519F59D2144301B",
+			"AssetName": "T_Cone_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Cone_ORM.T_Cone_ORM",
+			"SHA1Hash": "afa96714e08083a480e41898e1bea2e4a1448802",
+			"FileSize": 13289362
+		},
+		{
+			"UniqueID": "72554ECB4872921D8E107B8392DF5FAB",
+			"AssetName": "T_Cone_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Cone_Normal.T_Cone_Normal",
+			"SHA1Hash": "281240692922753523c61207915f2305063a5e1d",
+			"FileSize": 3779941
+		},
+		{
+			"UniqueID": "55FFCE93495298F180B21F9474FAB1F7",
+			"AssetName": "T_Cone_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_Cone_Albedo.T_Cone_Albedo",
+			"SHA1Hash": "c50d4bdeb754ef36622ea01ca43dceab669ca8bc",
+			"FileSize": 16356950
+		},
+		{
+			"UniqueID": "5E8304A845683815D1C31BBED5590D4F",
+			"AssetName": "SM_Bollard",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Meshes/SM_Bollard.SM_Bollard",
+			"SHA1Hash": "674da3971ce09f821774f3922d818f2284c3a6f9",
+			"FileSize": 25614
+		},
+		{
+			"UniqueID": "21CA01124B7CDBA6C939A092A00D0E7E",
+			"AssetName": "MI_TrashCan_Bollard",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Materials/MI_TrashCan_Bollard.MI_TrashCan_Bollard",
+			"SHA1Hash": "51d2fcfd7233d60f3885e0df3048bbf0e3e99e3e",
+			"FileSize": 16078
+		},
+		{
+			"UniqueID": "90962B40480760A98ABA04AE428E239C",
+			"AssetName": "T_TrashCan_Bollard_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_TrashCan_Bollard_ORM.T_TrashCan_Bollard_ORM",
+			"SHA1Hash": "b7fa0bcb837c7792ddad7fe313c1d09af03efe3b",
+			"FileSize": 15237888
+		},
+		{
+			"UniqueID": "AD6AAE9F431926F4D286318BD992158F",
+			"AssetName": "T_TrashCan_Bollard_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_TrashCan_Bollard_Normal.T_TrashCan_Bollard_Normal",
+			"SHA1Hash": "5e7a73aead7d6b5f06513120b1128f0bcb434c60",
+			"FileSize": 4554761
+		},
+		{
+			"UniqueID": "852CD9BF41CD47DAE7BCA89B5FF9B952",
+			"AssetName": "T_TrashCan_Bollard_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Gas_Station_048F2735-4111-D160-4FD1-44BF75EB8772/Textures/T_TrashCan_Bollard_Albedo.T_TrashCan_Bollard_Albedo",
+			"SHA1Hash": "47e3f5b738feb1e626f2a5d4d1ed8290508926fa",
+			"FileSize": 12295057
+		}
+	]
+}

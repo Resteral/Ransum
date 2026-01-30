@@ -1,0 +1,359 @@
+{
+	"RootAssetID": "6ECAF54A45EF4A5F1643A7B6B886E69B",
+	"AssetName": "CityBLD Prefab Convenience Store",
+	"CollectionName": "",
+	"Dependencies": [
+		{
+			"UniqueID": "DAA09CEB42B627F8BFF2BD9047804D0A",
+			"AssetName": "SM_CityBLD_Prefab_Convenience_Store",
+			"AssetType": "Meshes",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Meshes/SM_CityBLD_Prefab_Convenience_Store.SM_CityBLD_Prefab_Convenience_Store",
+			"SHA1Hash": "5e1212b577070efb341959f16482005e199297fd",
+			"FileSize": 426308
+		},
+		{
+			"UniqueID": "98BA9B14463501ABB90DF5931331D455",
+			"AssetName": "MI_T_Shetter",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_T_Shetter.MI_T_Shetter",
+			"SHA1Hash": "17f02fb0eced40706d0080ccbf02cbd05cafce7c",
+			"FileSize": 22946
+		},
+		{
+			"UniqueID": "3381283D483F92EEE66576A0E506F083",
+			"AssetName": "T_Shetter_ORD",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Shetter_ORD.T_Shetter_ORD",
+			"SHA1Hash": "2a12cffea5387444aa3d81fe0a6d49eed3636131",
+			"FileSize": 11393688
+		},
+		{
+			"UniqueID": "560295E145557F44B4E36892423069D4",
+			"AssetName": "T_Shetter_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Shetter_Normal.T_Shetter_Normal",
+			"SHA1Hash": "96a20a9f7b47874888dc853d3941f0b101270ed8",
+			"FileSize": 14340188
+		},
+		{
+			"UniqueID": "C45DFEB34377879B778D5D86D535D031",
+			"AssetName": "T_Shetter_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Shetter_Albedo.T_Shetter_Albedo",
+			"SHA1Hash": "c980a6924d982834be17be02e459389a86929765",
+			"FileSize": 18534815
+		},
+		{
+			"UniqueID": "F2D1388048B344BE830DEA9A8FDEBBD0",
+			"AssetName": "T_Concrete_Pavement_ORD",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Concrete_Pavement_ORD.T_Concrete_Pavement_ORD",
+			"SHA1Hash": "383f79a7c01e389d1d17eb331e18ffc875ff6093",
+			"FileSize": 12878997
+		},
+		{
+			"UniqueID": "CBA9BE35446DB2689A826EBA06D0A35B",
+			"AssetName": "T_Concrete_Pavement_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Concrete_Pavement_Normal.T_Concrete_Pavement_Normal",
+			"SHA1Hash": "1b6195dbb65c0520c941ff6e2b4217b6460587b8",
+			"FileSize": 15757121
+		},
+		{
+			"UniqueID": "D603D7804AC39A6633B53B9977DC3F21",
+			"AssetName": "T_Concrete_Pavement_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Concrete_Pavement_Albedo.T_Concrete_Pavement_Albedo",
+			"SHA1Hash": "e5c3ac76dc5e7cda7fa3b9bea50e1232dfbbb06e",
+			"FileSize": 20572909
+		},
+		{
+			"UniqueID": "2B986CC94BCD31F845CF8AADFF1BC26E",
+			"AssetName": "MM_CityBLD",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MM_CityBLD.MM_CityBLD",
+			"SHA1Hash": "91ef09f5ffdd08889303094c174201a2358c274c",
+			"FileSize": 262091
+		},
+		{
+			"UniqueID": "4F1DB1AF40326AC58C5CE5A725FF4750",
+			"AssetName": "T_Stone_Tiles_vbulcdkfw_2K_N",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Stone_Tiles_vbulcdkfw_2K_N.T_Stone_Tiles_vbulcdkfw_2K_N",
+			"SHA1Hash": "e506edd99875cdbe9a10b12bc2499aa73eb281b7",
+			"FileSize": 17723496
+		},
+		{
+			"UniqueID": "99E4BF774A62BEF464C274B283ECCD49",
+			"AssetName": "T_Stone_Tiles_vbulcdkfw_2K_D",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Stone_Tiles_vbulcdkfw_2K_D.T_Stone_Tiles_vbulcdkfw_2K_D",
+			"SHA1Hash": "fc9e113a0426858579a824747f000a9ab08c9732",
+			"FileSize": 20363039
+		},
+		{
+			"UniqueID": "4170C9594279C90E710401BE2FED3F3D",
+			"AssetName": "MF_WorldAlignedTexture_Offset",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MF_WorldAlignedTexture_Offset.MF_WorldAlignedTexture_Offset",
+			"SHA1Hash": "76ce1a9791cba5332dbebc62096f09e407298165",
+			"FileSize": 42382
+		},
+		{
+			"UniqueID": "5EA5204446D5C71AFE1936A3492D6B95",
+			"AssetName": "MF_MapAdjustments",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MF_MapAdjustments.MF_MapAdjustments",
+			"SHA1Hash": "c5b2a6aeff90b436b82506e29ccd075e8f05789b",
+			"FileSize": 45421
+		},
+		{
+			"UniqueID": "EA7B43A14B5E0BF39E7F99B0A3B31E5B",
+			"AssetName": "Black",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/Black.Black",
+			"SHA1Hash": "74f78198b055ed1b6b79fe11d2bafe9420007690",
+			"FileSize": 4426
+		},
+		{
+			"UniqueID": "F144D4EC4533FD8BDE013DB3A7865B6A",
+			"AssetName": "T_PaintedStone_N",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_PaintedStone_N.T_PaintedStone_N",
+			"SHA1Hash": "ce4af32d417310e0daf208ebe8a1144034c9ff6c",
+			"FileSize": 1557405
+		},
+		{
+			"UniqueID": "E9C085A54E142CDC266964950FAC3F93",
+			"AssetName": "T_MASK2",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_MASK2.T_MASK2",
+			"SHA1Hash": "5c3d399dd8191c4121649e4aae472605f5b1bd8a",
+			"FileSize": 1356178
+		},
+		{
+			"UniqueID": "D53A9601455F8BEB9527CAAAD005A46B",
+			"AssetName": "T_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Emissive.T_Emissive",
+			"SHA1Hash": "cd348be4d515e3aa5b4abd3e440980642edac2e1",
+			"FileSize": 7777
+		},
+		{
+			"UniqueID": "34082CE5405A6F7847F03E8AC930BDFB",
+			"AssetName": "T_StoneTiles_vbulcdkfw_2K_ORDp",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_StoneTiles_vbulcdkfw_2K_ORDp.T_StoneTiles_vbulcdkfw_2K_ORDp",
+			"SHA1Hash": "8c39b98471c6321887a7f99c6381e0f7254646d0",
+			"FileSize": 11184981
+		},
+		{
+			"UniqueID": "C9965DE7413128F9F31FA6B0DAA3A5DC",
+			"AssetName": "T_PaintedStone_White_C",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_PaintedStone_White_C.T_PaintedStone_White_C",
+			"SHA1Hash": "21adc84621a6236292aeb22b4ba5edc91003b42d",
+			"FileSize": 20622607
+		},
+		{
+			"UniqueID": "812E80CE43E985689C68C29094F7F7B2",
+			"AssetName": "T_Micro_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Micro_Normal.T_Micro_Normal",
+			"SHA1Hash": "4db7fd661f55f2cdcdd6e3dadbfa7493e7b3192a",
+			"FileSize": 9490544
+		},
+		{
+			"UniqueID": "13F03D7D4F915ECE6F9069A9F6201CA2",
+			"AssetName": "T_AsphaltNoise_packedB",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_AsphaltNoise_packedB.T_AsphaltNoise_packedB",
+			"SHA1Hash": "59f4b6eb41ee1002836cc04380779af50e51d843",
+			"FileSize": 7166538
+		},
+		{
+			"UniqueID": "BD89541B4C127B590482939226C8CA64",
+			"AssetName": "T_AsphaltNoise_packedA_Virtual",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_AsphaltNoise_packedA_Virtual.T_AsphaltNoise_packedA_Virtual",
+			"SHA1Hash": "08af2846dfdac00a007353d53ac82f9260f79949",
+			"FileSize": 40281455
+		},
+		{
+			"UniqueID": "9AC294B746D2AD56B20583AB405F33C5",
+			"AssetName": "MI_Tile_Mosaic_Floor",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_Tile_Mosaic_Floor.MI_Tile_Mosaic_Floor",
+			"SHA1Hash": "d77d4b00c2f033441269846d68476ab2b38818a7",
+			"FileSize": 23471
+		},
+		{
+			"UniqueID": "D33DE69545BEF2919EB7CEB360477789",
+			"AssetName": "T_Tile_Mosaic_Floor_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Tile_Mosaic_Floor_Normal.T_Tile_Mosaic_Floor_Normal",
+			"SHA1Hash": "971c516b6b8c0964a986e9b4478c26a2a028b780",
+			"FileSize": 15505263
+		},
+		{
+			"UniqueID": "E606A8554EBC7DF638B6A487C1D391DF",
+			"AssetName": "T_Tile_Mosaic_Floor_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Tile_Mosaic_Floor_Albedo.T_Tile_Mosaic_Floor_Albedo",
+			"SHA1Hash": "0087e44398229636b7524ee103ef2e9403a4a62f",
+			"FileSize": 19813689
+		},
+		{
+			"UniqueID": "16CC61C646AA354652199184E9A0F755",
+			"AssetName": "T_TileMosaicFloor_ORD",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_TileMosaicFloor_ORD.T_TileMosaicFloor_ORD",
+			"SHA1Hash": "fde74d6946fb6e63cafcb5c8bcd4aa09634efd06",
+			"FileSize": 14369104
+		},
+		{
+			"UniqueID": "A8AF4B044BC52DA66057A5BB0236647C",
+			"AssetName": "MI_Plastic_Blue",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_Plastic_Blue.MI_Plastic_Blue",
+			"SHA1Hash": "56be7aa7fdb3ec02fc6eea1ff19e2c35648035af",
+			"FileSize": 41241
+		},
+		{
+			"UniqueID": "D357A5AE49CA598FDE607AA61D0532AD",
+			"AssetName": "T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_D",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_D.T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_D",
+			"SHA1Hash": "10ebb5b84512eb0997979687dbd7388fc65e49b9",
+			"FileSize": 8604461
+		},
+		{
+			"UniqueID": "D99E82634847E25A382B96A7993E8DA4",
+			"AssetName": "T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_N",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_N.T_Scratched_Polyvinyl_Carbonate_Plastic_sccnbdnp_2K_N",
+			"SHA1Hash": "3f224d65b357f8bc5bfdea34de65b4b2814dbdfd",
+			"FileSize": 4118159
+		},
+		{
+			"UniqueID": "8269A03C43C1486C863766958AA8440F",
+			"AssetName": "T_ScratchedPolyvinylCarbonatePlastic_sccnbdnp_2K_ORDp",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_ScratchedPolyvinylCarbonatePlastic_sccnbdnp_2K_ORDp.T_ScratchedPolyvinylCarbonatePlastic_sccnbdnp_2K_ORDp",
+			"SHA1Hash": "d533a6e59f4856cdaf510105e3f1b7dc4fce73a1",
+			"FileSize": 6827917
+		},
+		{
+			"UniqueID": "0789DFAB43AF8485F46EA686DA788698",
+			"AssetName": "T_Painted_Wall_Plaster_xepkaecs_Masked",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Painted_Wall_Plaster_xepkaecs_Masked.T_Painted_Wall_Plaster_xepkaecs_Masked",
+			"SHA1Hash": "c6716849a1043da5b87daac7ecad75a1a3ccd29e",
+			"FileSize": 1724706
+		},
+		{
+			"UniqueID": "D9974C0E49FEB004F681D98A7A33CE0A",
+			"AssetName": "RGB_Mask",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/RGB_Mask.RGB_Mask",
+			"SHA1Hash": "377fd120a0903215e4563faae5ce371e4f3c9c74",
+			"FileSize": 11860287
+		},
+		{
+			"UniqueID": "5E9B13344677FF93183E898BA64D0068",
+			"AssetName": "MM_BLD",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MM_BLD.MM_BLD",
+			"SHA1Hash": "37d821cbf7fd5773fa29b508ed318602478a0f6e",
+			"FileSize": 220263
+		},
+		{
+			"UniqueID": "81B3FC9B4DB078755BCB468BFF648509",
+			"AssetName": "T_PaintedWallPlaster_xepkaecs_2K_ORDp",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_PaintedWallPlaster_xepkaecs_2K_ORDp.T_PaintedWallPlaster_xepkaecs_2K_ORDp",
+			"SHA1Hash": "ef92ed134ded946b5a4f871a70e2939ed5964b4a",
+			"FileSize": 3016196
+		},
+		{
+			"UniqueID": "9BC3DCEA4E12A7EAA7FA7CB3420492B5",
+			"AssetName": "MI_Convenience_Store_V6",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_Convenience_Store_V6.MI_Convenience_Store_V6",
+			"SHA1Hash": "33caefebe52dabee7eeb66330a67e6d8c9f91964",
+			"FileSize": 20840
+		},
+		{
+			"UniqueID": "736B51424DB60803EE3D21B45B731116",
+			"AssetName": "T_Convenience_Store_V6_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V6_ORM.T_Convenience_Store_V6_ORM",
+			"SHA1Hash": "6b8e0bad900367b2d4ff90edf103d8cfc460d911",
+			"FileSize": 12186571
+		},
+		{
+			"UniqueID": "8EDBC6EC4528F27BEB7DB6B8A50D1360",
+			"AssetName": "T_Convenience_Store_V6_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V6_Normal.T_Convenience_Store_V6_Normal",
+			"SHA1Hash": "e2f97edf53abf042a785db10bcb1b8f71c6c2be3",
+			"FileSize": 537310
+		},
+		{
+			"UniqueID": "FF3B916441FCFF8FBEF675B6BA1B44B6",
+			"AssetName": "T_Convenience_Store_V6_Emissive",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V6_Emissive.T_Convenience_Store_V6_Emissive",
+			"SHA1Hash": "2ecea896e8a2cf606535572524155399f40847ae",
+			"FileSize": 1732292
+		},
+		{
+			"UniqueID": "42E390BE4E6C1B35431AEFBFB80854C1",
+			"AssetName": "T_Convenience_Store_V6_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V6_Albedo.T_Convenience_Store_V6_Albedo",
+			"SHA1Hash": "e5fa05a977419371a8856545df4de1ad7f5ab686",
+			"FileSize": 11158508
+		},
+		{
+			"UniqueID": "300B0C144D3DAA5047C91499C4FA7BEB",
+			"AssetName": "MI_Convenience_Store_V1",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_Convenience_Store_V1.MI_Convenience_Store_V1",
+			"SHA1Hash": "f94941adc7de71880788691bd2051dd0ac6fc8fb",
+			"FileSize": 16857
+		},
+		{
+			"UniqueID": "8A6F62DE4516DF5570383184F0F34C54",
+			"AssetName": "T_Convenience_Store_V1_ORM",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V1_ORM.T_Convenience_Store_V1_ORM",
+			"SHA1Hash": "590ef2110a5a5e13a4f6d1871d97e2f0bfefbfe7",
+			"FileSize": 16000210
+		},
+		{
+			"UniqueID": "57D2930C42302EA8A1BB12A5DC9C0F74",
+			"AssetName": "T_Convenience_Store_V1_Normal",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V1_Normal.T_Convenience_Store_V1_Normal",
+			"SHA1Hash": "d4c689e992375d2297e46d4ca43fe08daff9bcac",
+			"FileSize": 6828375
+		},
+		{
+			"UniqueID": "CA93C0FE44E627D5AD3C7E8B54777D45",
+			"AssetName": "T_Convenience_Store_V1_Albedo",
+			"AssetType": "Textures",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Textures/T_Convenience_Store_V1_Albedo.T_Convenience_Store_V1_Albedo",
+			"SHA1Hash": "30494cba9006ff74aef1c69c252afd509096575d",
+			"FileSize": 19294164
+		},
+		{
+			"UniqueID": "3F020B2E49254DA22F917C999A86049F",
+			"AssetName": "MI_Concrete_Pavement",
+			"AssetType": "Materials",
+			"PackagePath": "/Game/WorldBLD/PreparedAssets/CityBLD_Prefab_Convenience_Store_6ECAF54A-45EF-4A5F-1643-A7B6B886E69B/Materials/MI_Concrete_Pavement.MI_Concrete_Pavement",
+			"SHA1Hash": "7bfc9e5cd84b671c04aace7e47d4fff25d85cb1c",
+			"FileSize": 23754
+		}
+	]
+}
