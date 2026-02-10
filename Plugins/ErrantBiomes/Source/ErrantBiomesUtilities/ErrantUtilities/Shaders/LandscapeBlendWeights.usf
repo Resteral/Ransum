@@ -1,0 +1,56 @@
+#include "/Engine/Public/Platform.ush"
+
+#define BITARRAY_GET_ARRAY_ELEMENT(Array, Index) GET_SCALAR_ARRAY_ELEMENT(Array, uint(Index))
+#include "BitArray.ush"
+
+RWTexture2DArray<UNORM float> InOutWeightmaps;
+
+uint InWeightmapToUpdate;
+DECLARE_SCALAR_ARRAY(uint, InWeightBlendedBitArray, 4);
+
+static float UE_KINDA_SMALL_NUMBER = 1.e-4f;
+
+bool IsWeightBlended(uint WeightmapIndex)
+{
+	return BITARRAY_GET(InWeightBlendedBitArray, WeightmapIndex);
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void LandscapeBlendWeights(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int2 WeightmapTextureIndex = int2(DispatchId.xy);
+	const float NewWeight = InOutWeightmaps[int3(WeightmapTextureIndex, InWeightmapToUpdate)];
+
+	float OtherWeightmapWeightSum = 0;
+
+	float Width, Height, Elements = 0;
+	InOutWeightmaps.GetDimensions(Width, Height, Elements);
+	const uint NumWeightmaps = uint(Elements);
+
+	for (uint WeightmapIdx = 0; WeightmapIdx < NumWeightmaps; WeightmapIdx++)
+	{
+		if (WeightmapIdx != InWeightmapToUpdate && IsWeightBlended(WeightmapIdx))
+		{
+			OtherWeightmapWeightSum += InOutWeightmaps[int3(WeightmapTextureIndex, WeightmapIdx)];
+		}
+	}
+
+	if (OtherWeightmapWeightSum < UE_KINDA_SMALL_NUMBER)
+	{
+		return;
+	}
+
+	for (uint WeightmapIdx = 0; WeightmapIdx < NumWeightmaps; WeightmapIdx++)
+	{
+		if (WeightmapIdx != InWeightmapToUpdate && IsWeightBlended(WeightmapIdx))
+		{
+			const float WeightmapMultiplier = float(InOutWeightmaps[int3(WeightmapTextureIndex, WeightmapIdx)])
+				/ float(OtherWeightmapWeightSum);
+			const float ReadjustedWeight = float(1.0f - NewWeight)
+				* WeightmapMultiplier;
+
+			InOutWeightmaps[int3(WeightmapTextureIndex, WeightmapIdx)] = clamp(ReadjustedWeight, 0.0f, 1.0f);
+		}
+	}
+}
+// 2d326708-5057-4572-b33b-35e93735a449 Comment to force update the shader, see git commit(blame) for more info

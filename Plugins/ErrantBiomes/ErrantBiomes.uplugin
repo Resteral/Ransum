@@ -1,0 +1,66 @@
+{
+  "FileVersion": 3,
+  "Version": 101100006,
+  "VersionName": "1.10.0",
+  "FriendlyName": "Errant Biomes",
+  "Description": "Procedural placement of foliage, sounds, FXs, blueprints and gameplay elements",
+  "Category": "Errant Photon",
+  "CreatedBy": "Errant Photon",
+  "CreatedByURL": "errantphoton.com",
+  "DocsURL": "documentation.errantphoton.com/biomes-0.53.0/",
+  "MarketplaceURL": "",
+  "SupportURL": "errantphoton.com/report-error",
+  "CanContainContent": true,
+  "Installed": true,
+  "Modules": [
+    {
+      "Name": "ErrantBiomesEditor",
+      "Type": "Editor",
+      "LoadingPhase": "PostEngineInit"
+    },
+    {
+      "Name": "ErrantBiomesRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "ErrantBiomesEdMode",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "ErrantBiomesShaders",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    },
+    {
+      "Name": "ErrantBiomesPCG",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "ErrantBiomesUtilities",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "ProceduralMeshComponent",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "PCG",
+      "Enabled": true
+    },
+    {
+      "Name": "AssetManagerEditor",
+      "Enabled": true
+    }
+  ],
+  "VersionId": "MS4xMC4wK3NvdXJjZS01LjUuMA=="
+}

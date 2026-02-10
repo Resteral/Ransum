@@ -1,0 +1,15 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> BiomeMask;
+Texture2D<float> BiomeMap;
+
+float BiomeMapId;
+
+static const float GEps = 0.001;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const float MapId = BiomeMap[DispatchId.xy];
+	BiomeMask[DispatchId.xy] = abs(MapId - BiomeMapId) < GEps ? 1.0 : 0.0;
+}

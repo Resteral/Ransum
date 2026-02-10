@@ -1,0 +1,15 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<uint> InOut;
+
+uint SwapFrom;
+uint SwapTo;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+	if (InOut[Texel] == SwapFrom) {
+		InOut[Texel] = SwapTo;
+	}
+}

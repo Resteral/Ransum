@@ -1,0 +1,39 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomes/Public/SpeciesCommon.ush"
+
+RWTexture2D<float4> Locations;
+RWTexture2D<float4> Scales;
+RWTexture2D<float4> Rotations;
+RWTexture2D<float4> Indices;
+
+StructuredBuffer<FSpeciesTransform> SpeciesTransforms;
+uint SizeSide;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint Index1D = DispatchId.x + DispatchId.y * SizeSide;
+	const FSpeciesTransform SpeciesTransform = SpeciesTransforms[Index1D];
+
+	const uint2 Texel = DispatchId.xy;
+
+	
+	Locations[Texel] = float4(
+		SpeciesTransform.Location,
+		SpeciesTransform.Padding);
+
+	Scales[Texel] = float4(
+		f16tof32(SpeciesTransform.ScaleX_Y & 0xFFFF),
+		f16tof32(SpeciesTransform.ScaleX_Y >> 16),
+		f16tof32(SpeciesTransform.ScaleZ_Pitch & 0xFFFF),
+		0);
+
+	Rotations[Texel] = float4(
+		f16tof32(SpeciesTransform.ScaleZ_Pitch >> 16),
+		f16tof32(SpeciesTransform.Yaw_Roll & 0xFFFF),
+		f16tof32(SpeciesTransform.Yaw_Roll >> 16),
+		0);
+
+	Indices[Texel] = SpeciesTransform.Index;
+}

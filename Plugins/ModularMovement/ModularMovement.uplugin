@@ -1,0 +1,42 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.7",
+	"FriendlyName": "ModularMovement",
+	"Description": "Modular  movement component for vehicles ",
+	"Category": "Other",
+	"CreatedBy": "IrajMh",
+	"CreatedByURL": "https://aurelion.net",
+	"DocsURL": "https://irajsb.github.io/ModularMovementDocs/",
+	"MarketplaceURL": "com.epicgames.launcher://ue/marketplace/product/1f5d877874e543e0971dea0d3c9da9ec",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"Installed": true,
+	"Modules": [
+		{
+			"Name": "ModularMovement",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"WhitelistPlatforms": [
+				"Win64",
+				"Linux",
+				"Android","IOS","Mac"
+			]
+		},
+		{
+			"Name": "ModularMovementEditor",
+			"Type": "UncookedOnly",
+			"LoadingPhase": "PreDefault",
+			"WhitelistPlatforms": [
+				"Win64",
+				"Linux",
+				"Android","IOS","Mac"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Niagara",
+			"Enabled": true
+		}]
+}

@@ -1,0 +1,35 @@
+#ifndef ERRANT_BIOMES_READ_COMPONENT_HEIGHTMAP
+#define ERRANT_BIOMES_READ_COMPONENT_HEIGHTMAP 1
+
+#include "/Engine/Public/Platform.ush"
+
+float GetObjectScaleZ(const FMaterialVertexParameters Parameters)
+{
+	return length(float3(0.0, 0.0, 0.0) - LWCMultiplyVector(float3(0.0, 0.0, 1.0), GetInstanceToWorld(Parameters)));
+}
+
+float GetObjectScaleZ(const FMaterialPixelParameters Parameters)
+{
+	return length(float3(0.0, 0.0, 0.0) - LWCMultiplyVector(float3(0.0, 0.0, 1.0), GetInstanceToWorld(Parameters)));
+}
+
+float ReadComponentHeightmap(
+	const Texture2D ComponentHeightmap,
+	const SamplerState Sampler,
+	const float2 TexCoord,
+	const float2 HeightmapScaleBias,
+	const float ComponentsPerTextureRow,
+	const float ScaleZ)
+{
+	const float2 UV = HeightmapScaleBias.xy + (TexCoord.xy / ComponentsPerTextureRow);
+	const float2 RG = Texture2DSample(ComponentHeightmap, Sampler, UV).rg;
+
+	const float R = mul(mul(RG.r, 255.0), 256.0);
+	const float G = mul(RG.g, 255.0);
+	const float Decoded = R + G;
+	const float Unpacked = (Decoded - 32768.0) / 128.0;
+
+	return mul(Unpacked, ScaleZ);
+}
+
+#endif

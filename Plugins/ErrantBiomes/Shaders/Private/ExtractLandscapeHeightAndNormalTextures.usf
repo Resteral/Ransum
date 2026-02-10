@@ -1,0 +1,46 @@
+/**
+	Extract landscape height from component texture.
+	UE Landscape height is packed into RGBA8 texture where RG are uint16 height. (BA are normal map)
+	Extract those uint16 height values into normalized float (0 - 1 range)
+*/
+#include "/Engine/Public/Platform.ush"
+
+Texture2D LandscapeComponent;
+RWTexture2D<float> Height;
+RWTexture2D<float2> Normal;
+SamplerState Sampler;
+float4 HeightmapScaleBias;
+uint2 OutputOffset;
+
+// UE packs landscape textures into one bigger texture. Max size is 512.
+// So if we have 64quad components and 512 texture we can have 8 component packed there
+// This is offset into where we should start sampling into texture
+uint2 LandscapeComponentOffset;
+
+// Copied from /Engine/Shaders/Private/Common.ush
+#define TERRAIN_ZSCALE (1.0f/128.0f)
+// Decodes a value which was packed into two 8 bit channels
+float DecodePackedTwoChannelValue(const float2 PackedHeight)
+{
+	return PackedHeight.x * 255.0 * 256.0 + PackedHeight.y * 255.0;
+}
+float DecodeHeightValue(const float InValue)
+{
+	return (InValue - 32768.0) * TERRAIN_ZSCALE;
+}
+float DecodePackedHeight(const float2 PackedHeight)
+{
+	// That is how it's done in LandscapeVertexFactory
+	// return DecodeHeightValue(DecodePackedTwoChannelValue(PackedHeight));
+	// But we want to just output 0 - 1 values
+	return DecodePackedTwoChannelValue(PackedHeight) / (0xFFFF + 1);
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const float2 UV = float2(DispatchId.xy) * HeightmapScaleBias.xy + HeightmapScaleBias.zw;
+	const float4 PackedValue = LandscapeComponent.SampleLevel(Sampler, UV, 0);
+	Height[DispatchId.xy + OutputOffset] = DecodePackedHeight(PackedValue.xy);
+	Normal[DispatchId.xy + OutputOffset] = PackedValue.zw;
+}

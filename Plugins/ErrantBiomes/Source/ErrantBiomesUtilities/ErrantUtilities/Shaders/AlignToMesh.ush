@@ -1,0 +1,23 @@
+﻿#pragma once
+
+#ifndef FALLOFF_2D
+#define FALLOFF_2D 1
+#endif
+
+float Box2DFalloff(const float2 P)
+{
+	const float2 BoxDimensions = float2(1.0, 1.0);
+	const float2 Distance2D = abs(P) - BoxDimensions;
+	float Distance = length(max(Distance2D, float2(0.0, 0.0))) + min(max(Distance2D.x, Distance2D.y), 0.0);
+	Distance = -Distance;  // We've calculated SDF to the box, we're inside it for falloff
+	return 1.0 - saturate(Distance);
+}
+
+float CalculateFalloff(const float2 InFalloff)
+{
+#if FALLOFF_2D
+	return Box2DFalloff(abs(InFalloff * 2.0 - 1.0));
+#else
+	return InFalloff.x;
+#endif
+}

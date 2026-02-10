@@ -1,0 +1,13 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomesUtilities/BitArray.ush"
+
+RWTexture2D<uint> Out;
+StructuredBuffer<uint> Array;
+uint InStride;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void VisualizeBitArray(const uint3 Id : SV_DispatchThreadID)
+{
+	Out[Id.xy] = BITARRAY_GET(Array, Id.x + Id.y * InStride) ? 1 : 0;
+}

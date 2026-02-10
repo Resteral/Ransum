@@ -1,0 +1,397 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomes/Public/SpeciesCommon.ush"
+#include "/Plugin/ErrantBiomesUtilities/Quat.ush"
+
+#ifndef WITH_RWBUFFER
+#define WITH_RWBUFFER 1
+#endif
+
+#ifndef WITH_PACKED_HEIGHTMAP
+#define WITH_PACKED_HEIGHTMAP 1
+#endif
+
+#ifndef WITH_SCALE_MAP
+#define WITH_SCALE_MAP 0
+#endif
+
+#if WITH_RWBUFFER
+RWBuffer<uint> OutTransforms;
+#else
+RWStructuredBuffer<FSpeciesTransform> OutTransforms;
+#endif
+
+// Asset indices into set of possible assets to be spawned.
+// 0 means no asset to spawn
+Buffer<uint> AssetIndices;
+
+#if WITH_PACKED_HEIGHTMAP
+Texture2D<float4> HeightMap;
+float4 HeightmapScaleBias;
+
+float ToLandscapeComponent;
+int LandscapeHeightmapSubsectionSizeQuads;
+
+#else
+// Landscape height map
+Texture2D<float> HeightMap;
+
+// Landscape Normal XY values
+Texture2D<float2> NormalMap;
+#endif // WITH_PACKED_HEIGHTMAP
+
+#if WITH_SCALE_MAP
+// Asset scaling map
+Texture2D<float> ScaleMap;
+#else
+float InScale;
+#endif	// WITH_SCALE_MAP
+
+#if WITH_ROTATION_MAP
+Texture2D<float4> RotationMap;
+#else
+float3 InRotation;
+#endif
+
+StructuredBuffer<float2> SpawnPoints;
+int NumSpawnPoints;
+uint NumThreadsPerAxis;
+
+SamplerState LinSampler;
+
+// 1 / Asset map size
+float InvSpawnPointsSize;
+// Size of one side of the transforms buffer
+uint AssetTransformsSize;
+// 1 / Size of asset transforms WITH shared edge for correct heightmap sampling
+float InvAssetTransformsWithSharedEdge;
+// Offset to apply on each point
+float3 LocationOffset;
+// Multiplication to apply on each point location
+float3 LocationScale;
+// Adjust the object's upright position, ensuring it stands perpendicular to the landscape surface
+float RotationWithLandscape;
+// Align the object's front to follow the incline or decline of the landscape's slope
+float OrientationWithLandscape;
+// Allowed random rotation degrees in each axis
+float3 RandomRotationMin;
+float3 RandomRotationMax;
+// Per each scale axis, how much randomness can we apply
+float3 RandomScaleMin;
+float3 RandomScaleMax;
+// Start offset from which we start sampling input maps
+// Input maps can have neighbours data included which we want to ignore 
+uint EdgeSize;
+// Randomness seed
+uint RandSeed;
+
+// copied from Random.ush
+// @param xy should be a integer position (e.g. pixel position on the screen), repeats each 128x128 pixels
+// similar to a texture lookup but is only ALU
+// ~13 ALU operations (3 frac, 6 *, 4 mad)
+// 0 - 1 range
+float PseudoRandomPos(float2 xy)
+{
+	float2 pos = frac(xy / 128.0f) * 128.0f + float2(-64.340622f, -72.465622f);
+
+	// found by experimentation
+	return frac(dot(pos.xyx * pos.xyy, float3(20.390625f, 60.703125f, 2.4281209f)));
+}
+
+// -1 to 1 range
+float PseudoRandom(float2 xy)
+{
+	return PseudoRandomPos(xy) * 2.0 - 1.0;
+}
+
+// Copied from /Engine/Shaders/Private/Common.ush
+#define TERRAIN_ZSCALE (1.0f/128.0f)
+// Decodes a value which was packed into two 8 bit channels
+float DecodePackedTwoChannelValue(const float2 PackedHeight)
+{
+	return PackedHeight.x * 255.0 * 256.0 + PackedHeight.y * 255.0;
+}
+float DecodeHeightValue(const float InValue)
+{
+	return (InValue - 32768.0) * TERRAIN_ZSCALE;
+}
+float DecodePackedHeight(const float2 PackedHeight)
+{
+	// That is how it's done in LandscapeVertexFactory
+	// return DecodeHeightValue(DecodePackedTwoChannelValue(PackedHeight));
+	// But we want to just output 0 - 1 values
+	return DecodePackedTwoChannelValue(PackedHeight) / (0xFFFF + 1);
+}
+
+static const float PI = 3.1415926535897932f;
+
+float RadiansToDegrees(const float Rad)
+{
+	return Rad * (180.0 / PI);
+}
+
+float3 RadiansToDegrees(const float3 Rad)
+{
+	return Rad * (180.0 / PI);
+}
+
+float3 DegreesToRadians(const float3 Deg)
+{
+	return Deg * (PI / 180.0);
+}
+
+float3 GetBarycentricCoords(const float2 T0, const float2 T1, const float2 T2, const float2 P)
+{
+	const float2 Edge0 = T1 - T0;
+	const float2 Edge1 = T2 - T0;
+	const float2 EdgeP = P - T0;
+	
+    const float InvDenom = 1.0 / (Edge0.x * Edge1.y - Edge1.x * Edge0.y);
+	const float V = (EdgeP.x * Edge1.y - Edge1.x * EdgeP.y) * InvDenom;
+	const float W = (Edge0.x * EdgeP.y - EdgeP.x * Edge0.y) * InvDenom;
+	const float U = 1.0 - V - W;
+	
+	return float3(U,V,W);
+}
+
+float LoadHeightMap(const int2 Texel)
+{
+#if WITH_PACKED_HEIGHTMAP
+	return DecodePackedHeight(HeightMap[Texel].xy);
+#else
+	return HeightMap[Texel];
+#endif // WITH_PACKED_HEIGHTMAP
+}
+
+float SampleHeightMap(const float2 UV)
+{
+	// To match landscape as best as we can we simulate triangle mesh under heightmap.
+	//
+	// When falling on pixel E
+	// we could have ended up in triangle created from pixels ABE, BED, BCF... etc
+	// Find on which triangle we ended up with and use its barycentric coords to find our height value
+	// 
+	// +---+---+---+
+	// | A | B | C |
+	// +-----------+
+	// | D | E | F |
+	// +-----------+
+	// | G | H | I |
+	// +---+---+---+
+	// 
+	// +---+---+---+
+	// | 0 | 1 | 2 |
+	// +-----------+
+	// | 3 | 4 | 5 |
+	// +-----------+
+	// | 6 | 7 | 8 |
+	// +---+---+---+
+	//
+	// With triangles in quads split this way:
+	//  A+-----------+B 
+	//   | +    ABE  |
+	//   |   +       |
+	//   |     +     |
+	//   | EDA   +   |
+	//   |         + |
+	//  D+-----------+E 
+
+	float2 Size;
+	HeightMap.GetDimensions(Size.x, Size.y);
+	
+	const float2 Pixel = UV * Size;
+	const int2 E = Pixel;
+
+	float2 Points[9];
+	for (int y = -1, i = 0; y <= 1; ++y)
+	{
+		for (int x = -1; x <= 1; ++x, ++i)
+		{
+			const int2 Pos = E + int2(x,y);
+			Points[i] = float2(Pos);
+		}
+	}
+
+	const int NumTriangles = 8;
+	const int3 Triangles[NumTriangles] = {
+		int3(0, 1, 4),
+		int3(4, 3, 0),
+		int3(1, 2, 5),
+		int3(5, 4, 1),
+		int3(3, 4, 7),
+		int3(7, 6, 3),
+		int3(4, 5, 8),
+		int3(8, 7, 4)
+	};
+
+	for (int t = 0; t < NumTriangles; ++t)
+	{
+		const int3 T = Triangles[t];	
+		const float3 UVW = GetBarycentricCoords(Points[T[0]], Points[T[1]], Points[T[2]], Pixel);
+
+		if (UVW.x >= 0 && UVW.y >= 0 && UVW.z >= 0)
+		{
+			// Finally, let's clamp all the points for which we sample, to be safe that we don't sample out of bounds - this is necessary if our UVs are of the form (1, y), (x, 1) or (1,1)
+			const int2 Pos1 = clamp(int2(Points[T[0]]), int2(0, 0), int2(Size) - int2(1, 1));
+			const int2 Pos2 = clamp(int2(Points[T[1]]), int2(0, 0), int2(Size) - int2(1, 1));
+			const int2 Pos3 = clamp(int2(Points[T[2]]), int2(0, 0), int2(Size) - int2(1, 1));
+
+			const float Value = LoadHeightMap(Pos1) * UVW.x + LoadHeightMap(Pos2) * UVW.y + LoadHeightMap(Pos3) * UVW.z;
+			return Value;
+		}
+	}
+
+	// We shouldn't get here
+	return LoadHeightMap(int2(Points[4]));
+}
+
+// Matched with logic from LandscapeVertexFactory.ush
+float3 SampleNormal(const float2 UV)
+{
+#if WITH_PACKED_HEIGHTMAP
+	const float2 SampleNormal = HeightMap.SampleLevel(LinSampler, UV, 0).zw * float2(2.0,2.0) - float2(1.0,1.0);
+#else
+	const float2 SampleNormal = NormalMap.SampleLevel(LinSampler, UV, 0) * float2(2.0,2.0) - float2(1.0,1.0);
+#endif // WITH_PACKED_HEIGHTMAP
+	const float3 Normal = float3(SampleNormal, sqrt(max(1.0-dot(SampleNormal,SampleNormal),0.0)));
+	return Normal;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void SpeciesTransforms(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint Idx = DispatchId.x + DispatchId.y * NumThreadsPerAxis;
+
+	if (Idx >= uint(NumSpawnPoints))
+	{
+		return;
+	}
+
+#if WITH_RWBUFFER
+	const uint TransformsIdx = Idx * 8;
+#endif
+	
+	const float2 SpawnPoint = SpawnPoints[Idx];
+	const float2 UV = SpawnPoint * InvSpawnPointsSize;
+
+	// Asset and Scale maps include neighbours data which we want to ignore
+	const float2 EdgeOffset = float2(EdgeSize, EdgeSize);
+	const float2 SpawnPointWithoutEdge = SpawnPoint - EdgeOffset;
+	const bool bOutsideBounds =
+		min(SpawnPointWithoutEdge.x, SpawnPointWithoutEdge.y) < 0.0
+		|| max(SpawnPointWithoutEdge.x, SpawnPointWithoutEdge.y) > float(AssetTransformsSize);
+
+	const uint Asset = AssetIndices[Idx];
+
+	if (Asset == INVALID_ASSET || bOutsideBounds || Idx >= uint(NumSpawnPoints))
+	{
+#if WITH_RWBUFFER
+		OutTransforms[TransformsIdx + 3] = Idx;
+		OutTransforms[TransformsIdx + 7] = INVALID_ASSET;
+#else
+		OutTransforms[Idx] = (FSpeciesTransform) 0;
+		OutTransforms[Idx].Padding = Idx;
+		OutTransforms[Idx].Index = INVALID_ASSET;
+#endif
+		return;
+	}
+
+#if WITH_PACKED_HEIGHTMAP
+	const float2 LandscapeComponentPos = SpawnPointWithoutEdge * ToLandscapeComponent;
+
+	// Offset position by which subsection we are to skip repeated vertices on heightmap texture
+	// Every LandscapeHeightmapSubsectionSizeQuads vertex just repeats data from previous one
+	const float2 LandscapeComponentSubsection =
+		floor(LandscapeComponentPos / float(LandscapeHeightmapSubsectionSizeQuads));
+
+	const float2 HeightMapUV =
+		(LandscapeComponentPos + LandscapeComponentSubsection) * HeightmapScaleBias.xy + HeightmapScaleBias.zw;
+#else
+	const float2 HeightMapUV = SpawnPointWithoutEdge * InvAssetTransformsWithSharedEdge;
+#endif // WITH_PACKED_HEIGHTMAP
+
+	const float HeightSampled = SampleHeightMap(HeightMapUV);
+	const float Height = HeightSampled * 2.0 - 1.0;
+	const float3 Normal = SampleNormal(HeightMapUV);
+
+#if WITH_SCALE_MAP
+	const float ScaleMultiplier = ScaleMap.SampleLevel(LinSampler, UV, 0);
+#else
+	const float ScaleMultiplier = InScale;
+#endif // WITH_SCALE_MAP
+
+	// NOTE: We are using YZX order to match pitch, yaw, roll from XYZ in editor
+	// Rotation map stores values in 0-1 range with 1 being full rotation
+#if WITH_ROTATION_MAP
+	const float3 RotationMapValue = RotationMap.SampleLevel(LinSampler, UV, 0).xyz * 2.0 * PI;
+	const float4 RotationMultiplier = QuatFromEuler(RotationMapValue.y, RotationMapValue.z, RotationMapValue.x);
+#else
+	const float3 UserRotationRad = DegreesToRadians(InRotation);
+	const float4 RotationMultiplier = QuatFromEuler(UserRotationRad.y, UserRotationRad.z, UserRotationRad.x);
+#endif // WITH_ROTATION_MAP
+
+	// Leaving this the same as older code to not change results, we don't need Index1D anymore but want to keep same seed
+	const uint Index1D = SpawnPointWithoutEdge.x + SpawnPointWithoutEdge.y * AssetTransformsSize;
+	const uint Seed = RandSeed + Index1D;
+
+	// Scale
+	const float3 RandomScale = lerp(RandomScaleMin, RandomScaleMax,  PseudoRandomPos(Seed + SpawnPoint));
+	const float3 Scale = max(ScaleMultiplier.xxx * RandomScale, 0.01);
+
+	// Location
+	const float3 Location = float3(SpawnPointWithoutEdge, Height) * LocationScale + LocationOffset;
+	
+	// Rotation
+	const float RandomRollDeg = lerp(RandomRotationMin.x, RandomRotationMax.x,  PseudoRandomPos(Seed * 1 + SpawnPoint));
+	const float RandomPitchDeg = lerp(RandomRotationMin.y, RandomRotationMax.y,  PseudoRandomPos(Seed * 2 + SpawnPoint));
+	const float RandomYawDeg = lerp(RandomRotationMin.z, RandomRotationMax.z,  PseudoRandomPos(Seed * 3 + SpawnPoint));
+	const float3 RandomPitchYawRoll = DegreesToRadians(float3(RandomPitchDeg, RandomYawDeg, RandomRollDeg));
+	const float4 RandomRotation = QuatFromEuler(RandomPitchYawRoll.x, RandomPitchYawRoll.y, RandomPitchYawRoll.z);
+
+	// Rotation with landscape normals
+	const float3 LandscapeN = lerp(float3(0,0,1), Normal, RotationWithLandscape);
+	const float UpDotLandscapeN = dot(float3(0,0,1), LandscapeN);
+	float3 LandscapeRotationAxis = float3(1,0,0);
+	// If UpDotN is 1.0 keep right axis, as cross will give us nan
+	if (abs(UpDotLandscapeN) < 0.999)
+	{
+		LandscapeRotationAxis = normalize(cross(float3(0,0,1), LandscapeN));
+	}
+	const float4 LandscapeRotation = QuatFromAngle(LandscapeRotationAxis, acos(UpDotLandscapeN));
+
+	const float LandscapeOrientYaw = Normal.z > 0.9999 ? 0.0 : atan2(Normal.y, Normal.x);
+	const float4 LandscapeOrientRotation = QuatFromEuler(0.0, lerp(0, LandscapeOrientYaw, OrientationWithLandscape), 0.0);
+
+	const float4 Rotation = QuatMul(QuatMul(QuatMul(LandscapeRotation, LandscapeOrientRotation), RandomRotation), RotationMultiplier);
+
+	const float3 RotationPitchYawRoll = RadiansToDegrees(EulerFromQuat(Rotation));
+
+	FSpeciesTransform Transform = (FSpeciesTransform)0;
+	Transform.Location = Location;
+	
+	Transform.ScaleX_Y = f32tof16(Scale.x);
+	Transform.ScaleX_Y |= f32tof16(Scale.y) << 16;
+	
+	Transform.ScaleZ_Pitch = f32tof16(Scale.z);
+	Transform.ScaleZ_Pitch |= f32tof16(RotationPitchYawRoll.x) << 16;
+	
+	Transform.Yaw_Roll = f32tof16(RotationPitchYawRoll.y);
+	Transform.Yaw_Roll |= f32tof16(RotationPitchYawRoll.z) << 16;
+	
+	Transform.Index = Asset;
+	
+	Transform.Padding = Idx;
+
+#if WITH_RWBUFFER
+	OutTransforms[TransformsIdx + 0] = asuint(Transform.Location.x);
+	OutTransforms[TransformsIdx + 1] = asuint(Transform.Location.y);
+	OutTransforms[TransformsIdx + 2] = asuint(Transform.Location.z);
+	OutTransforms[TransformsIdx + 3] = asuint(Transform.Padding);
+	OutTransforms[TransformsIdx + 4] = asuint(Transform.ScaleX_Y);
+	OutTransforms[TransformsIdx + 5] = asuint(Transform.ScaleZ_Pitch);
+	OutTransforms[TransformsIdx + 6] = asuint(Transform.Yaw_Roll);
+	OutTransforms[TransformsIdx + 7] = asuint(Transform.Index);
+#else
+	OutTransforms[Idx] = Transform;
+#endif
+}

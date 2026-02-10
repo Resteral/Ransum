@@ -1,0 +1,49 @@
+// The MIT License
+// Copyright © 2013 Inigo Quilez
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+#ifndef D_NOISE_INCLUDED
+#define D_NOISE_INCLUDED
+
+namespace Noise
+{
+float Hash(float2 P)
+{
+	P = 50.0 * frac(P * 0.3183099 + float2(0.71, 0.113));
+	return -1.0 + 2.0 * frac(P.x * P.y * (P.x + P.y));
+}
+
+float Noise2D(const float2 P)
+{
+	const float2 i = floor(P);
+	const float2 f = frac(P);
+
+	const float2 u = f * f * (3.0 - 2.0 * f);
+
+	return lerp(lerp(Hash(i + float2(0.0, 0.0)),
+	                 Hash(i + float2(1.0, 0.0)),
+	                 u.x),
+	            lerp(Hash(i + float2(0.0, 1.0)),
+	                 Hash(i + float2(1.0, 1.0)),
+	                 u.x),
+	            u.y);
+}
+
+float Noise2DFractal4(float2 P)
+{
+	const float2x2 m = {1.6, 1.2,
+	                    -1.2, 1.6};
+	float f = 0.0;
+	f = 0.5000 * Noise2D(P);
+	P = mul(m, P);
+	f += 0.2500 * Noise2D(P);
+	P = mul(m, P);
+	f += 0.1250 * Noise2D(P);
+	P = mul(m, P);
+	f += 0.0625 * Noise2D(P);
+	return f;
+}
+}
+#endif // #ifndef D_NOISE_INCLUDED
+
+// 1a40dc75-4611-4b51-b0ca-bcf76831e7da Comment to force update the shader, see git commit(blame) for more info

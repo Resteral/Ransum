@@ -7,27 +7,234 @@
 		{
 			"Name": "Ransum",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine"
-			]
+			"LoadingPhase": "Default"
 		}
 	],
 	"Plugins": [
 		{
 			"Name": "ModelingToolsEditorMode",
-			"Enabled": true,
-			"TargetAllowList": [
-				"Editor"
-			]
+			"Enabled": true
 		},
 		{
 			"Name": "GameplayStateTree",
 			"Enabled": true
+		},
+		{
+			"Name": "ChaosVehiclesPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "MultiUserClient",
+			"Enabled": true
+		},
+		{
+			"Name": "AnimationLayering",
+			"Enabled": false
+		},
+		{
+			"Name": "BlueprintColorPicker",
+			"Enabled": false
+		},
+		{
+			"Name": "CityBLD",
+			"Enabled": true
+		},
+		{
+			"Name": "RoadBLD",
+			"Enabled": true
+		},
+		{
+			"Name": "ErrantBiomes",
+			"Enabled": false
+		},
+		{
+			"Name": "ErrantPaths",
+			"Enabled": false
+		},
+		{
+			"Name": "CommonGame",
+			"Enabled": false
+		},
+		{
+			"Name": "CommonLoadingScreen",
+			"Enabled": false
+		},
+		{
+			"Name": "CommonUser",
+			"Enabled": false
+		},
+		{
+			"Name": "GameSettings",
+			"Enabled": false
+		},
+		{
+			"Name": "GameSubtitles",
+			"Enabled": false
+		},
+		{
+			"Name": "GameplayMessageRouter",
+			"Enabled": false
+		},
+		{
+			"Name": "ModularGameplayActors",
+			"Enabled": false
+		},
+		{
+			"Name": "UIExtension",
+			"Enabled": false
+		},
+		{
+			"Name": "OnsetVoip",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixCommonUI",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixCosmeticsAPI",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixMount",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixPackaging",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixRemoteResourceModel",
+			"Enabled": false
+		},
+		{
+			"Name": "ModularMovement",
+			"Enabled": false
+		},
+		{
+			"Name": "QuietEditorDataModel",
+			"Enabled": false
+		},
+		{
+			"Name": "QuietJsonReflector",
+			"Enabled": false
+		},
+		{
+			"Name": "FactionsExtension",
+			"Enabled": false
+		},
+		{
+			"Name": "AdvancedCharacterCreator",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixDoors",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixFoliageInteraction",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixLipSync",
+			"Enabled": false
+		},
+		{
+			"Name": "HelixWeapons",
+			"Enabled": false
+		},
+		{
+			"Name": "AsyncMixin",
+			"Enabled": false
+		},
+		{
+			"Name": "RuntimeMetaHumanLipSync",
+			"Enabled": false
+		},
+		{
+			"Name": "VehicleSystem",
+			"Enabled": false
+		},
+		{
+			"Name": "Wearable_WTEST",
+			"Enabled": false
+		},
+		{
+			"Name": "RuntimeAudioImporter",
+			"Enabled": false
+		},
+		{
+			"Name": "UnLua",
+			"Enabled": false
+		},
+		{
+			"Name": "LuaProtobuf",
+			"Enabled": false
+		},
+		{
+			"Name": "LuaRapidjson",
+			"Enabled": false
+		},
+		{
+			"Name": "LuaSocket",
+			"Enabled": false
+		},
+		{
+			"Name": "Sentry",
+			"Enabled": false
+		},
+		{
+			"Name": "StreamlineCore",
+			"Enabled": false
+		},
+		{
+			"Name": "StreamlineD3D12",
+			"Enabled": false
+		},
+		{
+			"Name": "StreamlineRHI",
+			"Enabled": false
+		},
+		{
+			"Name": "DLSS",
+			"Enabled": false
+		},
+		{
+			"Name": "DLSSMoviePipelineSupport",
+			"Enabled": false
+		},
+		{
+			"Name": "NIS",
+			"Enabled": false
+		},
+		{
+			"Name": "Reflex",
+			"Enabled": false
+		},
+		{
+			"Name": "StreamlineDLSSG",
+			"Enabled": false
+		},
+		{
+			"Name": "StreamlineDeepDVC",
+			"Enabled": false
+		},
+		{
+			"Name": "GenAIForUnreal",
+			"Enabled": true,
+			"MarketplaceURL": "com.epicgames.launcher://ue/Fab/product/68e7f092-1fea-4e6d-8d31-c6b96b06a02e"
+		},
+		{
+			"Name": "VisualStudioTools",
+			"Enabled": true,
+			"SupportedTargetPlatforms": [
+				"Win64"
+			],
+			"MarketplaceURL": "com.epicgames.launcher://ue/marketplace/product/362651520df94e4fa65492dbcba44ae2"
+		},
+		{
+			"Name": "PCG",
+			"Enabled": true
 		}
-	],
-	"AdditionalPluginDirectories": [
-		"C:/Users/Sean/Downloads/1769376816_WorldBLD/WorldBLD",
-		"C:/Users/Sean/Desktop/LudusAI"
 	]
 }

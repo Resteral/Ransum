@@ -1,0 +1,50 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> Out;
+Texture2D<float> InHeight;
+Texture2D<float2> InBAChannels;
+
+float InAlpha;
+
+// From LandscapeLayersHeightmapsPS.usf
+
+float ExtractAlpha(float2 InPackedAlpha)
+{
+	const int AlphaWithFlags = ((int) round(InPackedAlpha.r * 255.0f) << 8) | (int) round(InPackedAlpha.g * 255.0f);
+	const int Alpha = AlphaWithFlags & 0xFFFC; // Last 2 bits are used to store lower/raise flags
+	return float(Alpha) / 65532.0f; // 0xFFFC in float
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	float Height = Out[Texel];
+
+	float LayerHeight = InHeight[Texel];
+	LayerHeight *= InAlpha;
+
+	const float2 BAChannels = InBAChannels[Texel];
+
+	const float LayerHeightAlphaBlend = ExtractAlpha(BAChannels);
+	const float NewHeight = LayerHeight + (LayerHeightAlphaBlend * Height);
+
+	const uint RaiseLower = floor(BAChannels.y * 255.f + 0.5f);
+
+	const bool bLowerTerrain = (RaiseLower & 1);
+	const bool bRaiseTerrain = (RaiseLower & 2);
+
+	if ((bRaiseTerrain && NewHeight > Height) || (bLowerTerrain && NewHeight < Height))
+	{
+		Height = NewHeight;
+	}
+	else
+	{
+		// Keep height the same
+		// Height = Height;
+	}
+
+
+	Out[Texel] = Height;
+}

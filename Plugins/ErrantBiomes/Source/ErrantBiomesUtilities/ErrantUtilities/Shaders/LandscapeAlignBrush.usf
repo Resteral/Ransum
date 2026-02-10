@@ -1,0 +1,387 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+Texture2D<float> InDepthCapture;
+// Maximum value over which we assume that we didn't hit anything
+float InDepthMaxValue;
+
+RWTexture2D<float> OutTwoSided;
+Texture2D<float> InDepthCaptureTop;
+float InTopViewZ;
+float InBottomViewZ;
+// For two sided meshes we render twice, once from top and once from bottom
+// Here we merge those two leaving lesser value when view from bottom
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void MergeTwoSided(const uint3 DispatchId
+																 : SV_DispatchThreadID)
+{
+	int2 DepthCaptureTopDimensions;
+	InDepthCaptureTop.GetDimensions(DepthCaptureTopDimensions.x, DepthCaptureTopDimensions.y);
+
+	const int2 Texel = DispatchId.xy;
+	int2 TexelTop = Texel;
+	TexelTop.x = DepthCaptureTopDimensions.x - 1 - TexelTop.x;
+
+	const float Top = InTopViewZ - InDepthCaptureTop[TexelTop] - InBottomViewZ;
+	const float Bot = InDepthCapture[Texel];
+
+	OutTwoSided[Texel] = Top > 0 && Top < Bot ? Top : Bot;
+}
+
+RWTexture2D<float> OutExpandedDepth;
+int InExpansionSize;
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void Expand(const uint3 DispatchId
+														  : SV_DispatchThreadID)
+{
+	int2 DepthDimensions;
+	InDepthCapture.GetDimensions(DepthDimensions.x, DepthDimensions.y);
+
+	const int2 Texel = DispatchId.xy;
+
+	float Distance = 99999999.0;
+	float Value = InDepthMaxValue + 1;
+
+#if PASS == 0
+	const int2 Dir = int2(1, 0);
+#elif PASS == 1
+	const int2 Dir = int2(0, 1);
+#else
+#error Wrong pass value
+#endif
+
+	// Expand by one additional pixel in x and y to transform depth map polygons into vertices in a way.
+	// When rendering depth map we output triangles. We want to output vertices to our heightmap
+#if PASS == 0
+	const int ExpansionMin = -InExpansionSize;
+	const int ExpansionMax = InExpansionSize + 1;
+#else
+	const int ExpansionMin = -InExpansionSize - 1;
+	const int ExpansionMax = InExpansionSize;
+#endif
+
+	for (int Offset = ExpansionMin; Offset <= ExpansionMax; ++Offset)
+	{
+		const int2 DirOffset = Dir * Offset;
+		const int2 OffsetTexel = clamp(Texel + DirOffset, 0, DepthDimensions - 1);
+
+		const float Sample = InDepthCapture[OffsetTexel];
+		const float SampleDistance = length(Offset);
+
+		if (Sample < InDepthMaxValue && SampleDistance < Distance)
+		{
+			Distance = SampleDistance;
+			Value = Sample;
+		}
+	}
+
+	OutExpandedDepth[Texel] = Value;
+}
+
+const static float InvalidSdfValue = 99999;
+
+RWTexture2D<float2> OutSdf;
+Texture2D<float4> InCombinedResult;
+
+int SdfMaxDistance;
+int2 InCombinedResultOffset;
+// How far is camera from landscape in Z axis
+float InCameraOffsetFromLandscape;
+// Scaling to transform height into landscape height
+float InHeightScaling;
+float InFalloff;
+float InZOffset;
+
+int2 GetDepthCaptureTexel(const uint2 Texel, const int2 DepthCaptureDimensions)
+{
+	// We capture with inverted camera
+	// Invert depth capture in X
+	int2 DepthCaptureTexel = int2(Texel);
+	DepthCaptureTexel.x = DepthCaptureDimensions.x - 1 - DepthCaptureTexel.x;
+	return DepthCaptureTexel;
+}
+
+// Generate signed distance field from depth map
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void Sdf(const uint3 DispatchId
+													   : SV_DispatchThreadID)
+{
+	int2 DepthDimensions;
+	InDepthCapture.GetDimensions(DepthDimensions.x, DepthDimensions.y);
+
+	const int2 Texel = DispatchId.xy;
+
+	const uint2 CombinedResultTexel = Texel + InCombinedResultOffset;
+	const float CombinedResultHeight = UnpackHeight(InCombinedResult[CombinedResultTexel].xy);
+
+	// Write combined result height as default value if we don't hit anything to help with blurring and sampling later
+	// Thanks to that we will be able to use bilinear filtering and blur without checks for if we hit anything
+	float Value = CombinedResultHeight;
+	float Sdf = InvalidSdfValue;
+
+	for (int Y = -SdfMaxDistance; Y <= SdfMaxDistance; ++Y)
+	{
+		for (int X = -SdfMaxDistance; X <= SdfMaxDistance; ++X)
+		{
+			const int2 Offset = int2(X, Y);
+			int2 OffsetTexel = Texel + Offset;
+			OffsetTexel.x = clamp(OffsetTexel.x, 0, DepthDimensions.x - 1);
+			OffsetTexel.y = clamp(OffsetTexel.y, 0, DepthDimensions.y - 1);
+
+			const int2 DepthCaptureTexel = GetDepthCaptureTexel(OffsetTexel, DepthDimensions);
+
+			const float DepthCapture = InDepthCapture[DepthCaptureTexel];
+			const float SampleDistance = length(Offset);
+
+			if (DepthCapture < InDepthMaxValue && SampleDistance < Sdf)
+			{
+				Sdf = SampleDistance;
+				Value = DepthCapture;
+			}
+		}
+	}
+
+	if (Sdf != InvalidSdfValue)
+	{
+		// We hit something. Let's convert depth capture height to landscape-space height
+		// otherwise we already have proper landscape data from InCombinedResult
+		Value += InCameraOffsetFromLandscape;
+		Value *= InHeightScaling;
+		Value += InZOffset;
+	}
+
+	OutSdf[Texel] = float2(Sdf, Value);
+}
+
+#ifndef ONLY_ADD
+#define ONLY_ADD 0
+#endif
+
+RWTexture2D<float4> Out;
+Texture2D<float2> InSdf;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void Align(const uint3 DispatchId
+														 : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	const uint2 CurrentHeightTexel = Texel + InCombinedResultOffset;
+	const float SampledHeight = UnpackHeight(InCombinedResult[CurrentHeightTexel].xy);
+
+	int2 SdfDimensions;
+	InSdf.GetDimensions(SdfDimensions.x, SdfDimensions.y);
+
+	const float Sdf = InSdf[Texel].x;
+	float CapturedHeight = InSdf[Texel].y;
+
+	CapturedHeight = lerp(CapturedHeight, SampledHeight, smoothstep(0, InFalloff, Sdf));
+
+	const bool bOverEdge = max(Texel.x, Texel.y) >= SdfDimensions.x || min(Texel.x, Texel.y) < 0;
+	const bool bInvalidSdf = Sdf == InvalidSdfValue;
+
+	float ResultHeight = bOverEdge || bInvalidSdf ? SampledHeight : CapturedHeight;
+
+	if (ONLY_ADD)
+	{
+		ResultHeight = max(ResultHeight, SampledHeight);
+	}
+
+	Out[Texel] = float4(PackHeight(ResultHeight), 1.0 / Sdf, 0);
+}
+
+	[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void WeightmapMask(const uint3 DispatchId
+																	 : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	const uint2 CurrentWeightmapTexel = Texel + InCombinedResultOffset;
+	const float CurrentWeightmap = InCombinedResult[CurrentWeightmapTexel].x;
+
+	int2 SdfDimensions;
+	InSdf.GetDimensions(SdfDimensions.x, SdfDimensions.y);
+
+	const float Sdf = InSdf[Texel].x;
+
+	float Result = lerp(1.0, CurrentWeightmap, smoothstep(0, InFalloff, Sdf));
+
+	const bool bOverEdge = max(Texel.x, Texel.y) >= SdfDimensions.x || min(Texel.x, Texel.y) < 0;
+	const bool bInvalidSdf = Sdf == InvalidSdfValue;
+
+	Result = bOverEdge || bInvalidSdf ? CurrentWeightmap : Result;
+
+	Out[Texel] = float4(Result, 0, 0, 0);
+}
+
+RWTexture2D<float> OutDownSampledDepthCapture;
+int InDepthCapturePrecision;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void DownSampleDepth(const uint3 DispatchId
+																   : SV_DispatchThreadID)
+{
+	int2 DepthCaptureDimensions;
+	InDepthCapture.GetDimensions(DepthCaptureDimensions.x, DepthCaptureDimensions.y);
+
+	const int2 MaxTexel = DepthCaptureDimensions - 1;
+
+	const int2 Texel = int2(DispatchId.xy);
+	const int2 DepthCaptureTexel = Texel * InDepthCapturePrecision;
+
+	float MinDepth = InDepthMaxValue;
+	for (int Y = 0; Y < InDepthCapturePrecision; ++Y)
+	{
+		for (int X = 0; X < InDepthCapturePrecision; ++X)
+		{
+			const int2 Offset = int2(X, Y);
+			const int2 OffsetDepthCaptureTexel = DepthCaptureTexel + Offset;
+
+			if (OffsetDepthCaptureTexel.x > MaxTexel.x || OffsetDepthCaptureTexel.y > MaxTexel.y
+				|| min(OffsetDepthCaptureTexel.x, OffsetDepthCaptureTexel.y) < 0)
+			{
+				continue;
+			}
+
+			MinDepth = min(InDepthCapture[OffsetDepthCaptureTexel], MinDepth);
+		}
+	}
+
+	OutDownSampledDepthCapture[Texel] = MinDepth;
+}
+
+RWTexture2D<float2> OutBlurredSdf;
+
+#if PASS_ENUM == 0
+#define PASS_DIR int2(1, 0)
+#else
+#define PASS_DIR int2(0, 1)
+#endif
+
+#ifndef BLUR_RADIUS
+#define BLUR_RADIUS 0
+#endif
+
+float InSigma;
+
+#define PI 3.14159265359
+
+float Gaussian(const float X, const float Sigma)
+{
+	const float SigmaSqr = Sigma * Sigma;
+	const float XSqr = X * X;
+	return 1.0 / (Sigma * sqrt(2.0 * PI)) * exp((-XSqr) / (2.0 * SigmaSqr));
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void BlurSdfDepth(const uint3 DispatchId
+																: SV_DispatchThreadID)
+{
+	int2 Dimensions;
+	OutBlurredSdf.GetDimensions(Dimensions.x, Dimensions.y);
+
+	const int2 Texel = DispatchId.xy;
+
+	const float2 CurrentTexelData = InSdf[Texel];
+	const float CurrentTexelSdf = CurrentTexelData.x;
+
+	float NotNormalized[BLUR_RADIUS * 2 + 1];
+
+	float NormalizationValue = 0;
+	{
+		for (int Offset = -BLUR_RADIUS, i = 0; Offset <= BLUR_RADIUS; ++Offset, ++i)
+		{
+			const int2 TexelOffset = Texel + Offset * PASS_DIR;
+			const int2 TexelOffsetClamp = clamp(TexelOffset, 0, Dimensions - 1);
+			const float2 Sdf_Depth = InSdf[TexelOffsetClamp];
+			const float Depth = Sdf_Depth.y;
+			const float Sdf = Sdf_Depth.x;
+
+			// Give higher weight to keep original depth data intact and mostly blur falloff
+			const float SdfWeight = lerp(10, 1, saturate(Sdf / 10));
+
+			const float Weight = Gaussian(Offset, InSigma) * SdfWeight;
+
+			NotNormalized[i] = Depth * Weight;
+			NormalizationValue += Weight;
+		}
+	}
+
+	float Normalized = 0;
+	{
+		for (int Offset = -BLUR_RADIUS, i = 0; Offset <= BLUR_RADIUS; ++Offset, ++i)
+		{
+			Normalized += NotNormalized[i] / NormalizationValue;
+		}
+	}
+
+	OutBlurredSdf[Texel] = float2(CurrentTexelSdf, Normalized);
+}
+
+RWTexture2D<float> OutHeight;
+Texture2D<float> InDiff;
+float InThreshold;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void AddDiff(const uint3 DispatchId
+														   : SV_DispatchThreadID)
+{
+	const int2 Texel = DispatchId.xy;
+
+	const float Diff = InDiff[Texel];
+
+	if (Diff <= InThreshold)
+	{
+		return;
+	}
+
+	OutHeight[Texel] += Diff;
+}
+
+Texture2D<float> InDiffMax;
+Texture2D<float> InDiffMin;
+float InThresholdMax;
+float InThresholdMin;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void AddMaxMinDiff(const uint3 DispatchId
+														   : SV_DispatchThreadID)
+{
+	const int2 Texel = DispatchId.xy;
+
+	const float DiffMin = InDiffMin[Texel];
+	const float DiffMax = InDiffMax[Texel];
+
+	// Extract the positive part of DiffMax (Diff raising the landscape)
+	// and the negative part of DiffMin (Diff lowering the landscape).
+	const float NegDiffMin = min(0.0f, DiffMin);
+	const float PosDiffMax = max(0.0f, DiffMax);
+
+	// Multipliers used to disable the effect of DiffMin or DiffMax.
+	float DiffMinMul = 1.0f;
+	float DiffMaxMul = 1.0f;
+
+	bool MinMaxAreValid = true;
+	
+	if (DiffMax <= InThresholdMax)
+	{
+		DiffMaxMul = 0.0f;
+		MinMaxAreValid = false;
+	} 
+	
+	if (DiffMin >= InThresholdMin)
+	{
+		DiffMinMul = 0.0f;
+		MinMaxAreValid = false;
+	}
+
+	// If both Min/Max are valid (within threshold), add together their Neg/Pos parts. 
+	// Used when meshes use Auto operator and are rendered to both Min/Max textures.
+	// If only one of Min/Max is valid, use it as is (including negative Max and positive Min). 
+	// Used when certain meshes explicitly use Min/Max operator and are rendered to only one of the textures.
+	const float FinalDiff = MinMaxAreValid 
+		? (NegDiffMin + PosDiffMax)
+		: (DiffMin * DiffMinMul) + (DiffMax * DiffMaxMul);
+
+	// Combine with the original heightmap.
+	// If we do Min, ignore the positive part of FinalDiff.
+	// If we do Max, ignore the negative part of FinalDiff.
+	// If we do Auto, use FinalDiff as is. 
+	const float NegFinalDiff = min(0.0f, FinalDiff);
+	const float PosFinalDiff = max(0.0f, FinalDiff);
+
+	OutHeight[Texel] += (DiffMinMul * NegFinalDiff + DiffMaxMul * PosFinalDiff);
+}
+
+// 7463d229-5a78-481c-8bda-1c19cfcf2868 Comment to force update the shader, see git commit(blame) for more info

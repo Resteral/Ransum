@@ -1,0 +1,43 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+struct FWeightmapInfo
+{
+	uint BlendMode;
+	float Alpha;
+	uint IsWeightBlended;
+	uint Padding1;
+};
+
+RWTexture2DArray<UNORM float> OutCombined;
+Texture2DArray<UNORM float> InLayerWeightmaps;
+StructuredBuffer<FWeightmapInfo> InWeightmapInfo;
+
+float InAlpha;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, NUM_THREADS_Z)]
+void LandscapeLayerWeightmap(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int3 Texel = DispatchId;
+
+	float Width, Height, Elements = 0;
+	InLayerWeightmaps.GetDimensions(Width, Height, Elements);
+
+	if (Texel.x >= Width || Texel.y >= Height || Texel.z >= Elements)
+	{
+		return;
+	}
+
+	const float LayerWeight = InLayerWeightmaps[Texel] * InWeightmapInfo[Texel.z].Alpha;
+
+	if (InWeightmapInfo[Texel.z].BlendMode == 0)
+	{
+		OutCombined[Texel] += LayerWeight;
+	}
+	else
+	{
+		OutCombined[Texel] -= LayerWeight;
+	}
+
+}
+// 134224cf-55eb-4fdb-bb12-0925f9a91db9 Comment to force update the shader, see git commit(blame) for more info

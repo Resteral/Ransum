@@ -1,0 +1,56 @@
+{
+  "FileVersion": 3,
+  "Version": 101010000,
+  "VersionName": "1.1.0",
+  "FriendlyName": "Errant Paths",
+  "Description": "Creation of all kinds of spline-based networks: roads, railways, tunnels, fences, pipelines, power lines, and more...",
+  "Category": "Errant Photon",
+  "CreatedBy": "Errant Photon",
+  "CreatedByURL": "errantphoton.com",
+  "DocsURL": "documentation.errantphoton.com",
+  "MarketplaceURL": "",
+  "SupportURL": "errantphoton.com/report-error",
+  "EngineVersion": "",
+  "CanContainContent": true,
+  "Installed": true,
+  "Modules": [
+    {
+      "Name": "ErrantPathsEditor",
+      "Type": "Editor",
+      "LoadingPhase": "PostEngineInit"
+    },
+    {
+      "Name": "ErrantPathsRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "ErrantPathsUtilities",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "CableComponent",
+      "Enabled": true
+    },
+    {
+      "Name": "PCG",
+      "Enabled": true
+    },
+    {
+      "Name": "GameplayTagsEditor",
+      "Enabled": true
+    },
+    {
+      "Name": "EngineAssetDefinitions",
+      "Enabled": true
+    }
+  ],
+  "VersionId": "MS4xLjArc291cmNlLTUuNS4w"
+}

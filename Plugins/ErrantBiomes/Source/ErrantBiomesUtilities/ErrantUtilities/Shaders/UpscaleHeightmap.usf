@@ -1,0 +1,100 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+RWTexture2D<float> OutUpscaledHeightmap;
+Texture2D<float> InDownscaledHeightmap;
+
+uint2 InputUpscaleOffset;
+uint2 OutputUpscaleOffset;
+uint NumSamplesInDimensionUpscale;
+
+static const uint GUpscaleMethod = UPSCALE_METHOD;
+
+float GetLerpedHeight(const int2 Pixel, const int2 Offsets, const float2 LerpFactor)
+{
+	uint2 Size = 0;
+	InDownscaledHeightmap.GetDimensions(Size.x, Size.y);
+
+	const int2 ClampedPixels = clamp(Pixel + Offsets, int2(0, 0), int2(Size.x - 1, Size.y - 1));
+
+	const float Heights[4] = {
+		InDownscaledHeightmap[Pixel],
+		InDownscaledHeightmap[int2(ClampedPixels.x, Pixel.y)],
+		InDownscaledHeightmap[int2(Pixel.x, ClampedPixels.y)],
+		InDownscaledHeightmap[int2(ClampedPixels.x, ClampedPixels.y)]
+	};
+
+	const float XHigh = Heights[2] * (1.0f - LerpFactor.x) + Heights[3] * LerpFactor.x;
+	const float XLow = Heights[0] * (1.0f - LerpFactor.x) + Heights[1] * LerpFactor.x;
+	const float FinalHeight = XLow * (1.0f - LerpFactor.y) + XHigh * LerpFactor.y;
+
+	return FinalHeight;
+}
+
+float GetValueAtPixel(const float Value)
+{
+	// Because we are using Max in pixel shaders when drawing alignment, we need values of our heightmap to default to the minimum
+	// as this may change the layer greatly - we assume, that if we end up having that minimum value, that really we just want a 0 in its place.
+	// This will be fine in most of scenarios, as minimum value is very rare, while at the same time it'll allow us to actually
+	// create alignments that go down into the terrain, unlike previously, where only going up was allowed.
+	return Value == 0.0f ? float(GHeightMin) : Value;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void UpscaleHeightmap(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int2 CurrentOutPixel = (OutputUpscaleOffset + DispatchId.xy) * NumSamplesInDimensionUpscale;
+	const int2 CurrentInPixel = InputUpscaleOffset + DispatchId.xy;
+
+	const int2 PixelOffsets[9] = 
+	{
+		int2(-1, -1),
+		int2( 0, -1),
+		int2( 1, -1),
+		int2(-1,  0),
+		int2( 0,  0),
+		int2( 1,  0),
+		int2(-1,  1),
+		int2( 0,  1),
+		int2( 1,  1)
+	};
+
+	const uint SamplesExtent = (NumSamplesInDimensionUpscale - 1) / 2;
+	
+	for (uint Y = 0; Y < NumSamplesInDimensionUpscale; ++Y)
+	{
+		const int YOffset = Y - SamplesExtent;
+		const int YSign = sign(YOffset);
+		float2 LerpFactor = float2(0.0f, float(abs(YOffset)) / float(NumSamplesInDimensionUpscale));
+
+		for (uint X = 0; X < NumSamplesInDimensionUpscale; ++X)
+		{
+			const int XOffset = X - SamplesExtent;
+			const int XSign = sign(XOffset);
+			LerpFactor.x = float(abs(XOffset)) / float(NumSamplesInDimensionUpscale);
+
+			const int2 PixelOffset = PixelOffsets[XSign + 1 + (YSign + 1) * 3];
+
+			switch (GUpscaleMethod)
+			{
+				case 0:	 // CenterCopy
+				{
+					OutUpscaledHeightmap[CurrentOutPixel + int2(X, Y)] = GetValueAtPixel(InDownscaledHeightmap[CurrentInPixel]);
+					break;
+				}
+				case 1:	 // Bilinear
+				{
+					OutUpscaledHeightmap[CurrentOutPixel + int2(X, Y)] = GetValueAtPixel(GetLerpedHeight(CurrentInPixel, PixelOffset, LerpFactor));
+					break;
+				}
+				default:  // Invalid
+				{
+					OutUpscaledHeightmap[CurrentOutPixel + int2(X, Y)] = GetValueAtPixel(GetLerpedHeight(CurrentInPixel, PixelOffset, LerpFactor));
+					break;
+				}
+			}
+		}
+	}
+}
+
+// 4473c661-c8dd-431a-92bc-28186e54fff8 Comment to force update the shader, see git commit(blame) for more info

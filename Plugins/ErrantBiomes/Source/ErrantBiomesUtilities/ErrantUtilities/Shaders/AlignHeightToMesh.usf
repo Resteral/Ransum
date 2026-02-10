@@ -1,0 +1,152 @@
+#include "/Engine/Public/Platform.ush"
+#include "AlignToMesh.ush"
+#include "LandscapeCommon.ush"
+
+#define FALLOFF_ATTRIBUTE_VERTEX_COLOR 0
+#define FALLOFF_ATTRIBUTE_UV 1
+
+#ifndef OUTPUT_HEIGHT_DIFF
+#define OUTPUT_HEIGHT_DIFF 1
+#endif
+
+#ifndef FALLOFF_ATTRIBUTE
+#define FALLOFF_ATTRIBUTE FALLOFF_ATTRIBUTE_VERTEX_COLOR
+#endif
+
+#ifndef NORMALIZED_HEIGHT
+#define NORMALIZED_HEIGHT 1
+#endif
+
+Buffer<float4> InLocalToWorldInstanceBuffer;
+float4x4 InWorldToScreen;
+float4x4 InWorldToHeightmap;
+
+struct FInterpolantsVSToPS
+{
+    float4 ScreenPosition : SV_POSITION;
+    float Falloff : TEXCOORD0;
+    float Height : TEXCOORD1;
+    float2 WorldXYPosition : TEXCOORD2;
+    float2 UV : TEXCOORD3;
+};
+
+void VS(const in float3 InPosition
+		: ATTRIBUTE0,
+#if FALLOFF_ATTRIBUTE == FALLOFF_ATTRIBUTE_VERTEX_COLOR
+		  const in float4 InFalloff
+		: ATTRIBUTE1,
+#elif FALLOFF_ATTRIBUTE == FALLOFF_ATTRIBUTE_UV
+		  const in float2 InFalloff
+		: ATTRIBUTE1,
+        // Additional UV attribute is taken regardless of how many, actual UVs we have. 
+        // If we have just one UV channel, we will reuse its buffer and treat it as a second channel data.
+        // It stems from the assumption, that the secondary UV channel exists, if expand texture exists, otherwise usage of the texture
+        // will not make much sense anyway and we should fallback to black texture, which will not have impact on the final height.
+          const in float2 InUV
+		: ATTRIBUTE2,
+#else
+#error "Unknown falloff attribute"
+#endif
+		  const uint InInstanceID
+		: SV_InstanceID, out FInterpolantsVSToPS Out)
+{
+    const float4x4 LocalToWorld = float4x4(
+		InLocalToWorldInstanceBuffer[InInstanceID * 4],
+		InLocalToWorldInstanceBuffer[InInstanceID * 4 + 1],
+		InLocalToWorldInstanceBuffer[InInstanceID * 4 + 2],
+		InLocalToWorldInstanceBuffer[InInstanceID * 4 + 3]);
+
+    const float4 LocalPosition = float4(InPosition, 1);
+    const float4 WorldPosition = mul(LocalPosition, LocalToWorld);
+    const float4 HeightmapPosition = mul(WorldPosition, InWorldToHeightmap);
+
+    Out.ScreenPosition = mul(WorldPosition, InWorldToScreen);
+
+    Out.Falloff = CalculateFalloff(InFalloff.xy);
+
+    Out.Height = HeightmapPosition.z;
+    
+    Out.WorldXYPosition = InPosition.xy;
+
+#if FALLOFF_ATTRIBUTE == FALLOFF_ATTRIBUTE_UV
+    Out.UV = InUV.xy;
+#else
+    Out.UV = float2(0.0f, 0.0f);
+#endif
+}
+
+Texture2D InHeightmap;
+int2 InHeightmapOffset;
+
+Texture2D InHeightDetailTexture;
+SamplerState InHeightDetailSampler;
+float2 InHeightDetailUVMultiplier;
+float2 InHeightDetailUVOffset;
+float2 InHeightDetailTextureRangeMapping;
+
+Texture2D InInfluenceDetailTexture;
+SamplerState InInfluenceDetailSampler;
+float2 InInfluenceDetailUVMultiplier;
+float2 InInfluenceDetailUVOffset;
+float2 InInfluenceDetailTextureRangeMapping;
+
+uint OutputTextureUpsamplingValue;
+
+float SampleHeightmap(const int2 InPosition)
+{
+#if NORMALIZED_HEIGHT
+    return InHeightmap[InPosition].x;
+#else
+	return UnpackHeight(InHeightmap[InPosition].xy);
+#endif
+}
+
+float SampleHeightmapBilinear(const float2 Position)
+{
+    const int2 IntPosition = int2(Position.x, Position.y);
+	
+	// We want LerpFactor to be zero at pixel's center.
+    const float2 LerpFactor = (Position - 0.5) - IntPosition;
+
+    int2 OutSize;
+    InHeightmap.GetDimensions(OutSize.x, OutSize.y);
+
+    const int2 MaxPosition =
+		int2(clamp(IntPosition.x + 1, 0, OutSize.x - 1), clamp(IntPosition.y + 1, 0, OutSize.y - 1));
+
+    const float HeightmapXMinYMin = SampleHeightmap(IntPosition);
+    const float HeightmapXMaxYMin = SampleHeightmap(int2(MaxPosition.x, IntPosition.y));
+    const float HeightmapXMinYMax = SampleHeightmap(int2(IntPosition.x, MaxPosition.y));
+    const float HeightmapXMaxYMax = SampleHeightmap(MaxPosition);
+
+    const float HeightYMin = HeightmapXMinYMin * (1.0 - LerpFactor.x) + HeightmapXMaxYMin * LerpFactor.x;
+    const float HeightYMax = HeightmapXMinYMax * (1.0 - LerpFactor.x) + HeightmapXMaxYMax * LerpFactor.x;
+
+    return HeightYMin * (1.0 - LerpFactor.y) + HeightYMax * LerpFactor.y;
+}
+
+void PS(const in FInterpolantsVSToPS In, out float4 OutColor : SV_Target0)
+{
+    const float Heightmap =
+		SampleHeightmapBilinear(In.ScreenPosition.xy / float(OutputTextureUpsamplingValue) + float2(InHeightmapOffset));
+
+    float InHeightOffset = InHeightDetailTexture.SampleLevel(InHeightDetailSampler, InHeightDetailUVOffset + In.UV * InHeightDetailUVMultiplier, 0).r;
+    InHeightOffset = lerp(InHeightDetailTextureRangeMapping.x, InHeightDetailTextureRangeMapping.y, InHeightOffset);
+
+    float InInfluenceMultiplier = InInfluenceDetailTexture.SampleLevel(InInfluenceDetailSampler, InInfluenceDetailUVOffset + In.UV * InInfluenceDetailUVMultiplier, 0).r;
+    InInfluenceMultiplier = lerp(InInfluenceDetailTextureRangeMapping.x, InInfluenceDetailTextureRangeMapping.y, InInfluenceMultiplier);
+    
+    const float InInfluence = saturate(1.0 - In.Falloff);
+    const float InModifiedInfluence = InInfluence * saturate(InInfluenceMultiplier);
+    const float Falloff = 1.0f - InModifiedInfluence;
+
+#if OUTPUT_HEIGHT_DIFF
+    const float Height = lerp(In.Height + InHeightOffset - Heightmap, 0, Falloff);
+#else
+	const float Height = lerp(In.Height + InHeightOffset, Heightmap, Falloff);
+#endif
+
+    OutColor = float4(Height, 0, 0, 0);
+}
+
+// fec009ab-6f56-4c15-8471-06a8d13d18ad Comment to force update the shader, see git commit(blame) for more info

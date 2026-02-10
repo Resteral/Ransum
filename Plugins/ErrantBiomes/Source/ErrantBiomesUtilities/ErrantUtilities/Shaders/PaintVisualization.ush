@@ -1,0 +1,223 @@
+#include "/Engine/Public/Platform.ush"
+
+#ifndef SQUARE_ROOT_2_DIVIDED_BY_2
+#define SQUARE_ROOT_2_DIVIDED_BY_2 0.7071067811
+#endif
+
+struct FRemapValueSettings
+{
+	float Min;
+	float Max;
+	float UseCurve;
+	Texture2D Curve;
+	SamplerState Sampler;
+
+	float Remap(const float Value)
+	{
+		const float Normalized = saturate((Value - Min) / (Max - Min));
+		if (UseCurve > 0)
+		{
+			return Texture2DSample(Curve, Sampler, Normalized).r;
+		}
+
+		return Normalized;
+	}
+};
+
+float GetMax(float3 Vector);
+
+float3 GetWorldPositionOffset(const float HeightmapValue, const float ZOffset);
+
+float GetBrushShapeValue(
+	const float2 PixelLoc_WS,
+	// BB - bounding box space
+	const float2 PixelCoord,
+	const float2 BrushCenter_WS,
+	const float BrushRadius_WS,
+	const float BrushShapeType,
+	const Texture2D BrushShapeTexture,
+	const SamplerState BrushShapeTextureSampler,
+	const float BrushShapeTextureScale);
+
+bool IsOutsideBrush(
+	const float2 PixelLoc_WS, const float BrushShapeType, const float2 BrushCenter_WS, const float BrushRadius_WS);
+
+float GetStampShape(
+	const Texture2D BrushShapeTexture,
+	const SamplerState Sampler,
+	const float2 BrushLocWS,
+	const float2 PixelLocWS,
+	const float BrushRadiusWS);
+
+float GetTilingStampShape(const Texture2D BrushShapeTexture, const float2 TexCoord, const float BrushShapeTextureScale);
+
+float GetBrushShapeAlpha(
+	const float2 PixelLoc_WS, const float2 BrushCenter_WS, const float BrushRadius_WS, const float BrushHardness);
+
+float GetBrushShapeOutline(
+	const float2 PixelLocWS,
+	const float BrushShapeType,
+	const float2 BrushCenter_WS,
+	const float BrushRadius_WS,
+	const float OutlineThickness);
+
+float GetBrushShapeValue(
+	const float2 PixelLoc_WS,
+	const float2 PixelCoord,
+	const float2 BrushCenter_WS,
+	const float BrushRadius_WS,
+	const float BrushShapeType,
+	const Texture2D BrushShapeTexture,
+	const SamplerState BrushShapeTextureSampler,
+	const float BrushShapeTextureScale)
+{
+	if (IsOutsideBrush(PixelLoc_WS, BrushShapeType, BrushCenter_WS, BrushRadius_WS))
+	{
+		return 0.f;
+	}
+
+	const int BrushShapeInt = int(BrushShapeType);
+	switch (BrushShapeInt)
+	{
+		case 0:	 // Circle
+			return 1.f;
+
+		case 1:	 // Stamp
+			return GetStampShape(
+				BrushShapeTexture, BrushShapeTextureSampler, BrushCenter_WS, PixelLoc_WS, BrushRadius_WS);
+
+		case 2:	 // Tiling
+			return GetTilingStampShape(BrushShapeTexture, PixelCoord, BrushShapeTextureScale);
+
+		default:
+			return 1.f;
+	}
+}
+
+bool IsOutsideBrush(
+	const float2 PixelLoc_WS, const float BrushShapeType, const float2 BrushCenter_WS, const float BrushRadius_WS)
+{
+	const int BrushShapeTypeInt = int(BrushShapeType);
+
+	if (BrushShapeTypeInt == 1)	 // Stamp
+	{
+		const float BoxSize_WS = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadius_WS;
+
+		float2 BoxMin_WS = (BrushCenter_WS - BoxSize_WS);
+		float2 BoxMax_WS = (BrushCenter_WS + BoxSize_WS);
+
+		if (PixelLoc_WS.x < BoxMin_WS.x || PixelLoc_WS.x > BoxMax_WS.x || PixelLoc_WS.y < BoxMin_WS.y
+			|| PixelLoc_WS.y > BoxMax_WS.y)
+		{
+			return true;
+		}
+	}
+	else
+	{
+		const float BrushCenterToPixelDistance = distance(BrushCenter_WS, PixelLoc_WS);
+
+		if (BrushCenterToPixelDistance > BrushRadius_WS)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+float GetStampShape(
+	const Texture2D BrushShapeTexture,
+	const SamplerState Sampler,
+	const float2 BrushLocWS,
+	const float2 PixelLocWS,
+	const float BrushRadiusWS)
+{
+	const float BrushRadiusScaledWS = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadiusWS;
+
+	const float2 OutputRange = float2(0.f, 1.f);
+
+	const float2 InputRangeX = float2(BrushLocWS.x - BrushRadiusScaledWS, BrushLocWS.x + BrushRadiusScaledWS);
+	const float2 InputRangeY = float2(BrushLocWS.y - BrushRadiusScaledWS, BrushLocWS.y + BrushRadiusScaledWS);
+
+	const float SlopeX = (OutputRange.y - OutputRange.x) / (InputRangeX.y - InputRangeX.x);
+	const float SlopeY = (OutputRange.y - OutputRange.x) / (InputRangeY.y - InputRangeY.x);
+
+	const float UVX = OutputRange.x + SlopeX * (PixelLocWS.x - InputRangeX.x);
+	const float UVY = OutputRange.x + SlopeY * (PixelLocWS.y - InputRangeY.x);
+
+	return GetMax(Texture2DSample(BrushShapeTexture, Sampler, saturate(float2(UVX, UVY))).xyz);
+}
+
+float GetTilingStampShape(const Texture2D BrushShapeTexture, const float2 TexCoord, const float BrushShapeTextureScale)
+{
+	const float2 UV = float2(frac((TexCoord.x) / BrushShapeTextureScale), frac((TexCoord.y) / BrushShapeTextureScale));
+
+	return GetMax(Texture2DSample(BrushShapeTexture, View.MaterialTextureBilinearWrapedSampler, UV).xyz);
+}
+
+float GetBrushShapeAlpha(
+	const float2 PixelLoc_WS, const float2 BrushCenter_WS, const float BrushRadius_WS, const float BrushHardness)
+{
+	const float Distance = length(BrushCenter_WS - PixelLoc_WS) * 2 - 1;
+	const float Value = Distance / BrushRadius_WS;
+	const float Hardness = lerp(Value, 0, BrushHardness);
+	return lerp(1, 0, saturate(Hardness));
+}
+
+float GetBrushShapeOutline(
+	const float2 PixelLocWS,
+	const float BrushShapeType,
+	const float2 BrushCenter_WS,
+	const float BrushRadius_WS,
+	const float OutlineThickness)
+{
+	const int BrushShapeTypeInt = int(BrushShapeType);
+
+	if (BrushShapeTypeInt == 1)	 // Stamp
+	{
+		float BoxSize_WS = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadius_WS * (1.f - OutlineThickness);
+
+		float2 BoxMin_WS = (BrushCenter_WS - BoxSize_WS);
+		float2 BoxMax_WS = (BrushCenter_WS + BoxSize_WS);
+
+		const bool OutsideInnerBox = PixelLocWS.x < BoxMin_WS.x || PixelLocWS.x > BoxMax_WS.x
+									 || PixelLocWS.y < BoxMin_WS.y || PixelLocWS.y > BoxMax_WS.y;
+
+		BoxSize_WS = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadius_WS;
+
+		BoxMin_WS = (BrushCenter_WS - BoxSize_WS);
+		BoxMax_WS = (BrushCenter_WS + BoxSize_WS);
+
+		const bool bOutsideOuterBox = PixelLocWS.x < BoxMin_WS.x || PixelLocWS.x > BoxMax_WS.x
+									  || PixelLocWS.y < BoxMin_WS.y || PixelLocWS.y > BoxMax_WS.y;
+
+		if (OutsideInnerBox && !bOutsideOuterBox)
+		{
+			return 1.f;
+		}
+	}
+	else
+	{
+		const float BrushCenterToPixelDistance = distance(BrushCenter_WS, PixelLocWS);
+
+		if (BrushCenterToPixelDistance > (1.f - OutlineThickness) * BrushRadius_WS
+			&& BrushCenterToPixelDistance < BrushRadius_WS)
+		{
+			return 1.f;
+		}
+	}
+
+	return 0.f;
+}
+
+float3 GetWorldPositionOffset(const float HeightmapValue, const float ZOffset)
+{
+	return float3(0.0f, 0.0f, HeightmapValue + ZOffset);
+}
+
+float GetMax(float3 Vector)
+{
+	return max(max(Vector.x, Vector.y), Vector.z);
+}
+
+// ab123c0f-01b0-8a83-a274-be8821cca09d Comment to force update the shader, see git commit(blame) for more info

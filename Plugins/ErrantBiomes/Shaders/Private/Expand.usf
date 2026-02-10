@@ -1,0 +1,59 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomesUtilities/TextureType.ush"
+
+#if READ_FROM_UAV
+#define INPUT_TEXTURE ExpandUAV
+#else
+Texture2D<TEXTURE_TYPE> InputTexture;
+#define INPUT_TEXTURE InputTexture
+#endif
+
+// Texture to expand in given search distance
+// max value will be kept if multiple non zero values are found
+RWTexture2D<TEXTURE_TYPE> ExpandUAV;
+
+// Distance in which to search for values. Positive and negative direction
+uint SearchDistance;
+
+#if PASS_ENUM == 0
+	// Horizontal pass
+	#define NUM_THREADS_X NUM_THREADS_XY
+	#define NUM_THREADS_Y 1
+#else
+	// Vertical pass
+	#define NUM_THREADS_X 1
+	#define NUM_THREADS_Y NUM_THREADS_XY
+#endif
+
+static const uint NumThreads = NUM_THREADS_X * NUM_THREADS_Y;
+groupshared TEXTURE_TYPE GroupLine[NumThreads];
+
+// Shader to be run in two passes, horizontal and vertical.
+// For horizontal set NUM_THREADS_X to size of the texture in X, and NUM_THREADS_Y to 1
+// then run 1 group per X and size of the texture in Y as number of group per Y
+// This shader will read whole row or column to shared memory and output max value in SearchDistance
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Expand(uint GroupIndex : SV_GroupIndex, uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = uint2(DispatchId.x, DispatchId.y);
+
+	// Read whole line(row or column) into group memory 
+	GroupLine[GroupIndex] = INPUT_TEXTURE[Texel];
+	GroupMemoryBarrierWithGroupSync();
+
+	// Search in positive direction
+	TEXTURE_TYPE Value = 0.0;
+	for (uint Stride = 0; Stride < SearchDistance && GroupIndex + Stride < NumThreads; ++Stride)
+	{
+		Value = max(Value, GroupLine[GroupIndex + Stride]);	
+	}
+
+	// Search in negative dir
+	for (uint Stride = 0; Stride < SearchDistance && GroupIndex - Stride >= 0; ++Stride)
+	{
+		Value = max(Value, GroupLine[GroupIndex - Stride]);	
+	}
+
+	ExpandUAV[Texel] = Value;
+}

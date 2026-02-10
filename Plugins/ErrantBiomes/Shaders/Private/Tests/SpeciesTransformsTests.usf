@@ -1,0 +1,53 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomes/Public/SpeciesCommon.ush"
+
+RWStructuredBuffer<FSpeciesTransform> SpeciesTransforms;
+
+[numthreads(NUM_THREADS_X, 1, 1)]
+void SpeciesTransformsSimpleReadTest(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	SpeciesTransforms[DispatchId.x].Location = float3(DispatchId);
+	SpeciesTransforms[DispatchId.x].Padding = 1234.0;
+	SpeciesTransforms[DispatchId.x].Index = DispatchId.x;
+}
+
+RWStructuredBuffer<FSpeciesTransform> SpeciesTransformsComparisonResult;
+StructuredBuffer<FSpeciesTransform> SpeciesTransformsPrevious;
+StructuredBuffer<FSpeciesTransform> SpeciesTransformsCurrent;
+
+uint SubF16Lower(uint A, uint B)
+{
+	return f32tof16(f16tof32(A & 0xFFFF) - f16tof32(B & 0xFFFF));
+}
+
+uint SubF16Higher(uint A, uint B)
+{
+	return f32tof16(f16tof32(A >> 16) - f16tof32(B >> 16)) << 16;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void SpeciesTransformsCompareTest(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint Id = DispatchId.x;
+	SpeciesTransformsComparisonResult[Id].Location =
+		SpeciesTransformsPrevious[Id].Location - SpeciesTransformsCurrent[Id].Location;
+	
+	SpeciesTransformsComparisonResult[Id].Index =
+		SpeciesTransformsPrevious[Id].Index - SpeciesTransformsCurrent[Id].Index;
+	
+	SpeciesTransformsComparisonResult[Id].Padding =
+		SpeciesTransformsPrevious[Id].Padding - SpeciesTransformsCurrent[Id].Padding;
+
+	SpeciesTransformsComparisonResult[Id].ScaleX_Y =
+		SubF16Lower(SpeciesTransformsPrevious[Id].ScaleX_Y, SpeciesTransformsCurrent[Id].ScaleX_Y)
+		| SubF16Higher(SpeciesTransformsPrevious[Id].ScaleX_Y, SpeciesTransformsCurrent[Id].ScaleX_Y);
+
+	SpeciesTransformsComparisonResult[Id].ScaleZ_Pitch =
+		SubF16Lower(SpeciesTransformsPrevious[Id].ScaleZ_Pitch, SpeciesTransformsCurrent[Id].ScaleZ_Pitch)
+		| SubF16Higher(SpeciesTransformsPrevious[Id].ScaleZ_Pitch, SpeciesTransformsCurrent[Id].ScaleZ_Pitch);
+	
+	SpeciesTransformsComparisonResult[Id].Yaw_Roll =
+		SubF16Lower(SpeciesTransformsPrevious[Id].Yaw_Roll, SpeciesTransformsCurrent[Id].Yaw_Roll)
+		| SubF16Higher(SpeciesTransformsPrevious[Id].Yaw_Roll, SpeciesTransformsCurrent[Id].Yaw_Roll);
+}

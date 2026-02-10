@@ -1,0 +1,12 @@
+﻿#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+RWTexture2D<float4> Out;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void LandscapeClearHeightmap(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	Out[DispatchId.xy] = float4(PackHeight(0.0f), 0, 0);
+}
+
+// 421390f2-b7cf-453a-b388-026b5ac26f96 Comment to force update the shader, see git commit(blame) for more info

@@ -1,0 +1,10 @@
+#include "/Engine/Private/Common.ush"
+#include "/Engine/Public/Platform.ush"
+
+Texture2D InMask;
+float4 InColor;
+
+void Main(in float4 SvPosition : SV_Position, out float4 OutColor : SV_Target0)
+{
+	OutColor = lerp(float4(0, 0, 0, 1), InColor, InMask.Load(uint3(SvPosition.x, SvPosition.y, 0)).x);
+}

@@ -1,16 +1,40 @@
+# Visual Studio 2015/2017/2019/2022
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.vcxproj.user
+*.sln.docstates
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
 # Unreal Engine
 Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
 Build/
-releases/
-.vs/
-*.sln
-*.suo
-*.opensdf
-*.sdf
-*.VC.db
-*.VC.opendb
-*.xcodeproj
-*.xcworkspace
+config/
+Script/
+.idea/
+.vscode/
+
+# Ignore everything in the Content folder that is not an asset
+# Content/*
+# !Content/*.uasset
+# !Content/*.umap
+
+# Don't ignore these if you want to track them
+# Config/
+
+# Large files
+*.ipch
+*.obj
+*.o
+*.a
+*.lib
+*.dll
+*.exe

@@ -1,0 +1,60 @@
+﻿#ifndef ERRANT_BIOMES_FLATNESS_CHECK
+#define ERRANT_BIOMES_FLATNESS_CHECK 1
+
+#include "/Engine/Public/Platform.ush"
+
+float FlatnessCheck(
+	const Texture2D HeightmapTexture,
+	const float2 TexCoords,
+	const uint2 TextureSize,
+	const float HeightThreshold,
+	const int GridSampleSize)
+{
+	const uint2 Texel = uint2(TexCoords * TextureSize);
+
+	const float Height = HeightmapTexture[Texel];
+
+	const int HalfGridSize = int(ceil(float(GridSampleSize) / 2.0));
+
+	for (int i = -HalfGridSize; i < HalfGridSize; i++)
+	{
+		for (int j = -HalfGridSize; j < HalfGridSize; j++)
+		{
+			const int2 SampleTexel = int2(Texel) + int2(i, j);
+
+			if (SampleTexel.x < 0 || SampleTexel.x >= TextureSize.x || SampleTexel.y < 0 || SampleTexel.y >= TextureSize.y)
+			{
+				continue;
+			}
+
+			const float SampleHeight = HeightmapTexture[SampleTexel];
+			if (abs(SampleHeight - Height) > HeightThreshold)
+			{
+				return 0.0;
+			}
+		}
+	}
+
+	return 1.0;
+}
+
+float FlatnessCheck(
+	const Texture2D HeightmapTexture,
+	const float2 TexCoords,
+	const uint2 TextureSize,
+	const float HeightThreshold,
+	const int GridSampleSize,
+	const bool bWithNeighbours)
+{
+	if (!bWithNeighbours)
+	{
+		return FlatnessCheck(HeightmapTexture, TexCoords, TextureSize, HeightThreshold, GridSampleSize);
+	}
+
+	const float NeighbourGridSize = 3.0;
+	const float NeighbourSize = 1.0 / NeighbourGridSize;
+	const float2 TransformedTexCoords = TexCoords * NeighbourSize + NeighbourSize;
+	return FlatnessCheck(HeightmapTexture, TransformedTexCoords, TextureSize, HeightThreshold, GridSampleSize);
+}
+
+#endif // ERRANT_BIOMES_FLATNESS_CHECK

@@ -1,0 +1,138 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+RWTexture2D<float> OutDownscaledHeightmap;
+Texture2D<float> InUpscaledHeightmap;
+
+uint2 InputOffset;
+uint2 OutputOffset;
+uint NumSamplesInDimension;
+
+static const uint GDownscaleMethod = DOWNSCALE_METHOD;
+
+float GetValueAtPixel(const uint2 Pixel)
+{
+	const float StoredValue = InUpscaledHeightmap[Pixel];
+
+	// Because we are using Max in pixel shaders when drawing alignment, we need values of our heightmap to default to the minimum
+	// as this may change the layer greatly - we assume, that if we end up having that minimum value, that really we just want a 0 in its place.
+	// This will be fine in most of scenarios, as minimum value is very rare, while at the same time it'll allow us to actually
+	// create alignments that go down into the terrain, unlike previously, where only going up was allowed.
+	return StoredValue == float(GHeightMin) ? 0.0f : StoredValue;
+}
+
+float GetMaxHeight(const uint2 StartPixel)
+{
+	float MaxValue = GetValueAtPixel(StartPixel);
+
+	for (uint Y = 0; Y < NumSamplesInDimension; ++Y)
+	{
+		for (uint X = 0; X < NumSamplesInDimension; ++X)
+		{
+			MaxValue = max(MaxValue, GetValueAtPixel(StartPixel + uint2(X, Y)));
+		}
+	}
+
+	return MaxValue;
+}
+
+float GetMaxAbsoluteHeight(const uint2 StartPixel)
+{
+	float MaxValue = GetValueAtPixel(StartPixel);
+
+	for (uint Y = 0; Y < NumSamplesInDimension; ++Y)
+	{
+		for (uint X = 0; X < NumSamplesInDimension; ++X)
+		{
+			const float SampledValue = GetValueAtPixel(StartPixel + uint2(X, Y));
+			MaxValue = abs(MaxValue) < abs(SampledValue) ? SampledValue : MaxValue;
+		}
+	}
+
+	return MaxValue;
+}
+
+float GetCenterValue(const uint2 StartPixel)
+{
+	int CenterOffset = (NumSamplesInDimension - 1) / 2;
+
+	return GetValueAtPixel(StartPixel + int2(CenterOffset, CenterOffset));
+}
+
+float GetAverageValue(const uint2 StartPixel)
+{
+	float SummedValue = 0.0f;
+
+	for (uint Y = 0; Y < NumSamplesInDimension; ++Y)
+	{
+		for (uint X = 0; X < NumSamplesInDimension; ++X)
+		{
+			SummedValue += GetValueAtPixel(StartPixel + uint2(X, Y));
+		}
+	}
+
+	return SummedValue / (NumSamplesInDimension * NumSamplesInDimension);
+}
+
+float GetWeightedAverageValue(const uint2 StartPixel)
+{
+	float SummedValue = 0.0f;
+	float SummedWeight = 0.0f;
+
+	const float MidPoint = float(NumSamplesInDimension - 1) / 2.0;
+	const float FurthestDistance = sqrt(2) * float(NumSamplesInDimension) / 2.0;
+
+	for (uint Y = 0; Y < NumSamplesInDimension; ++Y)
+	{
+		for (uint X = 0; X < NumSamplesInDimension; ++X)
+		{
+			const float CurrentWeight = 1.0 - sqrt((X - MidPoint) * (X - MidPoint) + (Y - MidPoint) * (Y - MidPoint)) / FurthestDistance;
+
+			SummedValue += GetValueAtPixel(StartPixel + uint2(X, Y)) * CurrentWeight;
+			SummedWeight += CurrentWeight;
+		}
+	}
+
+	return SummedValue / SummedWeight;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void DownsampleHeightmap(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 StartPixel = (InputOffset + DispatchId.xy) * NumSamplesInDimension;
+
+	switch (GDownscaleMethod)
+	{
+		case 0:	 // Max
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetMaxHeight(StartPixel);
+			break;
+		}
+		case 1:	 // Max absolute
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetMaxAbsoluteHeight(StartPixel);
+			break;
+		}
+		case 2:	 // Average
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetAverageValue(StartPixel);
+			break;
+		}
+		case 3:	 // Center
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetCenterValue(StartPixel);
+			break;
+		}
+		case 4:	 // WeightedAverage
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetWeightedAverageValue(StartPixel);
+			break;
+		}
+		default:  // Invalid - max absolute
+		{
+			OutDownscaledHeightmap[OutputOffset + DispatchId.xy] = GetMaxAbsoluteHeight(StartPixel);
+			break;
+		}
+	}
+}
+// a9560fa6-1b8e-447b-8762-be483bbde163 Comment to force update the shader, see git commit(blame) for more info

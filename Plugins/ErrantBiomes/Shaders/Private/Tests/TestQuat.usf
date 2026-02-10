@@ -1,0 +1,27 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomesUtilities/Quat.ush"
+
+RWStructuredBuffer<float4> Result;
+
+float Roll;
+float Pitch;
+float Yaw;
+
+float RotationAngle;
+float3 RotationAxis;
+
+float4 Quat;
+
+[numthreads(1, 1, 1)]
+void TestQuat()
+{
+	const float4 EulerTest = QuatFromEuler(Pitch, Yaw, Roll);
+	const float4 AngleTest = QuatFromAngle(RotationAxis, RotationAngle);
+	const float4 MulTest = QuatMul(EulerTest, AngleTest);
+	const float3 EulerFromQuatTest = EulerFromQuat(Quat);
+	Result[0] = EulerTest;
+	Result[1] = AngleTest;
+	Result[2] = MulTest;
+	Result[3] = float4(EulerFromQuatTest, 0);
+}

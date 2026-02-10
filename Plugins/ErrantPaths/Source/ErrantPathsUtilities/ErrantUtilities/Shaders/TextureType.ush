@@ -1,0 +1,29 @@
+#ifndef TEXTURE_TYPE_INCLUDED
+#define TEXTURE_TYPE_INCLUDED
+
+#ifndef TEXTURE_TYPE_ENUM
+#error TEXTURE_TYPE_ENUM not defined
+#endif
+
+#include "TextureTypeShared.ush"
+
+#if TEXTURE_TYPE_ENUM == TEXTURE_TYPE_FLOAT
+	#define TEXTURE_TYPE float
+#elif TEXTURE_TYPE_ENUM == TEXTURE_TYPE_UINT
+	#define TEXTURE_TYPE uint
+#elif TEXTURE_TYPE_ENUM == TEXTURE_TYPE_UNORM
+	#define TEXTURE_TYPE UNORM float
+#elif TEXTURE_TYPE_ENUM == TEXTURE_TYPE_FLOAT4
+	#define TEXTURE_TYPE float4
+#else
+#error unimplemented type
+#endif
+
+#if TEXTURE_TYPE_ENUM == TEXTURE_TYPE_FLOAT4
+#define NUM_COMPONENTS 4
+#else
+#define NUM_COMPONENTS 1
+#endif
+
+#endif
+// 4e9bfd80-7702-45b9-93bc-63ad215d3210 Comment to force update the shader, see git commit(blame) for more info

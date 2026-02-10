@@ -1,0 +1,26 @@
+#include "/Engine/Public/Platform.ush"
+
+Texture2D LandscapeComponent;
+RWTexture2D<float> Weightmap0;
+RWTexture2D<float> Weightmap1;
+RWTexture2D<float> Weightmap2;
+RWTexture2D<float> Weightmap3;
+SamplerState Sampler;
+float4 HeightmapScaleBias;
+uint2 OutputOffset;
+
+// UE packs landscape textures into one bigger texture. Max size is 512.
+// So if we have 64quad components and 512 texture we can have 8 component packed there
+// This is offset into where we should start sampling into texture
+uint2 LandscapeComponentOffset;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const float2 UV = float2(DispatchId.xy) * HeightmapScaleBias.xy + HeightmapScaleBias.zw;
+	const float4 Sampled = LandscapeComponent.SampleLevel(Sampler, UV, 0);
+	Weightmap0[DispatchId.xy + OutputOffset] = Sampled.x;
+	Weightmap1[DispatchId.xy + OutputOffset] = Sampled.y;
+	Weightmap2[DispatchId.xy + OutputOffset] = Sampled.z;
+	Weightmap3[DispatchId.xy + OutputOffset] = Sampled.w;
+}

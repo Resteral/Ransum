@@ -1,0 +1,16 @@
+/**
+	Copy BA of the normal map to the output RG channels
+*/
+#include "/Engine/Public/Platform.ush"
+
+Texture2D<UNORM float4> InPacked;
+RWTexture2D<float2> OutNormal;
+int2 InputOffset;
+int2 OutputOffset;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int2 Texel = int2(DispatchId.xy);
+	OutNormal[Texel + OutputOffset].rg = InPacked[Texel + InputOffset].ba;
+}

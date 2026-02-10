@@ -1,0 +1,279 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+#ifndef MERGE_TYPE
+	#define MERGE_TYPE 1
+#endif
+
+#if !defined(MERGE_WEIGHTMAP) && !defined(MERGE_HEIGHTMAP)
+#define MERGE_HEIGHTMAP 1
+#endif
+
+#ifndef SKIP_BORDER_PIXES
+#define SKIP_BORDER_PIXES 1
+#endif
+
+#define NUM_CHANNELS 4
+
+struct FComponentInfo
+{
+	/** Scale and bias from component. Used for sampling into texture containing multiple components. */
+	float4 TextureScaleBias;
+	/** Index of the component. Potentially multiple components packed for different channels.
+	 * Note this is int2[NUM_CHANNELS], changed to flat array due to compilation issues on METAL
+	 */
+	int ComponentXY[NUM_CHANNELS * 2];
+	/**
+	 * Mapping of channel in packed texture into texture merged texture array. Each item is texture array index.
+	 * uint8 TextureArrayIndexPerChannel[NUM_CHANNELS]
+	 */
+	uint TextureArrayIndexPerChannel;
+	uint3 Padding;
+};
+
+StructuredBuffer<FComponentInfo> InComponentInfos;
+int InNumComponentInfos;
+int InComponentsInfoIndexOffset;
+int2 InMergedComponentsIndexOffset;
+SamplerState InLandscapeTextureSampler;
+/**
+ * Index of the first component in the processed bounds along the X/Y axis.
+ * Needed because we need to skip writing to the first pixel row/column
+ * in the first components (at the negative end) of the processed bounds.
+ */
+int2 InBoundsMinComponentXY;
+/**
+ * Index of the last component in the processed bounds along the X/Y axis.
+ * Needed because we need to skip writing to the last pixel row/column
+ * in the last components (at the positive end) of the processed bounds.
+ */
+int2 InBoundsMaxComponentXY;
+
+#if MERGE_TYPE == 0
+	#define MERGE_HEIGHTMAP 1
+	#define UNPACK_HEIGHTMAP 0
+	#define MERGE_WEIGHTMAP 0
+#elif MERGE_TYPE == 1
+	#define MERGE_HEIGHTMAP 1
+	#define UNPACK_HEIGHTMAP 1
+	#define MERGE_WEIGHTMAP 0
+#elif MERGE_TYPE == 2
+	#define MERGE_HEIGHTMAP 0
+	#define UNPACK_HEIGHTMAP 0
+	#define MERGE_WEIGHTMAP 1
+#else
+	#error Invalid merge type
+#endif
+
+#if MERGE_WEIGHTMAP
+	RWTexture2DArray<UNORM float> OutMerged;
+	Texture2D<UNORM float4> InLandscapeTexture;
+#elif MERGE_HEIGHTMAP
+	Texture2D<UNORM float4> InLandscapeTexture;
+
+	#if UNPACK_HEIGHTMAP
+		RWTexture2D<float> OutMerged;
+	#else
+		RWTexture2D<UNORM float4> OutMerged;
+	#endif
+
+	#if EXTRACT_BA_CHANNELS
+		RWTexture2D<UNORM float2> OutMergedBAChannels;
+	#endif
+#endif
+
+bool IsComponentXYInBounds(int2 XY)
+{
+    return XY.x >= InBoundsMinComponentXY.x && XY.y >= InBoundsMinComponentXY.y
+		&& XY.x <= InBoundsMaxComponentXY.x && XY.y <= InBoundsMaxComponentXY.y;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, NUM_THREADS_Z)]
+void Merge(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int LandscapeSubsectionSizeVerts = SUBSECTION_SIZE_QUADS + 1;
+	const int LandscapeComponentSizeVerts = LandscapeSubsectionSizeVerts * NUM_SUBSECTIONS;
+
+	const int2 ComponentVertex = DispatchId.xy;
+	const int ComponentInfoIndex = DispatchId.z;
+
+	if (max(ComponentVertex.x, ComponentVertex.y) >= LandscapeComponentSizeVerts || ComponentInfoIndex >= InNumComponentInfos)
+	{
+		return;
+	}
+
+	const FComponentInfo C = InComponentInfos[ComponentInfoIndex + InComponentsInfoIndexOffset];
+
+	const float2 UV = float2(ComponentVertex) * C.TextureScaleBias.xy + C.TextureScaleBias.zw;
+
+	const int2 Subsection = floor(float2(ComponentVertex) / float(LandscapeSubsectionSizeVerts));
+
+	// We're relying here on there only being either 1 or 2 subsections. So far it's impossible to create landscape with bigger number of subsections.
+	if (NUM_SUBSECTIONS == 2 && (ComponentVertex.x == SUBSECTION_SIZE_QUADS || ComponentVertex.y == SUBSECTION_SIZE_QUADS))
+	{
+		return;
+	}
+
+	const float4 ComponentValue = InLandscapeTexture.SampleLevel(InLandscapeTextureSampler, UV, 0);
+
+#if MERGE_WEIGHTMAP
+	uint ArrayIndices[NUM_CHANNELS] = {
+		(C.TextureArrayIndexPerChannel & 0x000000FF) >> 0,
+		(C.TextureArrayIndexPerChannel & 0x0000FF00) >> 8,
+		(C.TextureArrayIndexPerChannel & 0x00FF0000) >> 16,
+		(C.TextureArrayIndexPerChannel & 0xFF000000) >> 24
+	};
+
+	UNROLL
+	for (int Channel = 0; Channel < NUM_CHANNELS; ++Channel)
+	{
+		const int2 XY = int2(C.ComponentXY[Channel * 2], C.ComponentXY[Channel * 2 + 1]);
+		const int2 MergedTexturePosition =
+			(XY + InMergedComponentsIndexOffset) * (SUBSECTION_SIZE_QUADS * NUM_SUBSECTIONS)
+			- Subsection
+			+ ComponentVertex;
+
+		OutMerged[uint3(MergedTexturePosition, ArrayIndices[Channel])] = ComponentValue[Channel];
+	}
+#elif MERGE_HEIGHTMAP
+	const uint Channel = 0;	
+	const int2 XY = int2(C.ComponentXY[Channel * 2], C.ComponentXY[Channel * 2 + 1]);
+	const int2 MergedTexturePosition =
+		(XY + InMergedComponentsIndexOffset) * (SUBSECTION_SIZE_QUADS * NUM_SUBSECTIONS)
+		- Subsection
+		+ ComponentVertex;
+
+	#if UNPACK_HEIGHTMAP
+		OutMerged[MergedTexturePosition] = UnpackAndNormalizeHeight(ComponentValue.xy);
+	#else
+		OutMerged[MergedTexturePosition] = ComponentValue;
+	#endif
+
+	#if EXTRACT_BA_CHANNELS
+		OutMergedBAChannels[MergedTexturePosition] = ComponentValue.ba;
+	#endif
+#endif
+}
+
+#if MERGE_WEIGHTMAP
+	RWTexture2D<UNORM float4> OutLandscapeTexture;
+	Texture2DArray<UNORM float> InMerged;
+#elif MERGE_HEIGHTMAP
+	RWTexture2D<UNORM float4> OutLandscapeTexture;
+
+	#if UNPACK_HEIGHTMAP
+		Texture2D<float> InMerged;
+	#else
+		Texture2D<UNORM float4> InMerged;
+	#endif
+#endif
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, NUM_THREADS_Z)]
+void Split(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int LandscapeSubsectionSizeVerts = SUBSECTION_SIZE_QUADS + 1;
+	const int LandscapeComponentSizeVerts = LandscapeSubsectionSizeVerts * NUM_SUBSECTIONS;
+
+	const int2 ComponentVertex = DispatchId.xy;
+	const int ComponentInfoIndex = DispatchId.z;
+
+	if (max(ComponentVertex.x, ComponentVertex.y) >= LandscapeComponentSizeVerts || ComponentInfoIndex >= InNumComponentInfos)
+	{
+		return;
+	}
+
+	const FComponentInfo C = InComponentInfos[ComponentInfoIndex + InComponentsInfoIndexOffset];
+
+	const float2 UV = float2(ComponentVertex) * C.TextureScaleBias.xy + C.TextureScaleBias.zw;
+
+	float2 Dimensions;
+	OutLandscapeTexture.GetDimensions(Dimensions.x, Dimensions.y);
+
+	// Default weightmaps scale bias adds offset into the middle of the texel Weightamps, for heightmaps it doesn't
+#if MERGE_WEIGHTMAP
+	const int2 Texel = floor(UV * Dimensions);
+#elif MERGE_HEIGHTMAP
+	const int2 Texel = ceil(UV * Dimensions);
+#endif
+
+	const int2 Subsection = floor(float2(ComponentVertex) / float(LandscapeSubsectionSizeVerts));
+
+#if MERGE_WEIGHTMAP
+	const uint ArrayIndices[NUM_CHANNELS] = {
+		(C.TextureArrayIndexPerChannel & 0x000000FF) >> 0,
+		(C.TextureArrayIndexPerChannel & 0x0000FF00) >> 8,
+		(C.TextureArrayIndexPerChannel & 0x00FF0000) >> 16,
+		(C.TextureArrayIndexPerChannel & 0xFF000000) >> 24
+	};
+
+	const float4 InValue = OutLandscapeTexture[Texel];
+	float4 OutValue = 0;
+
+	UNROLL
+	for (int Channel = 0; Channel < NUM_CHANNELS; ++Channel)
+	{
+		const int2 XY = int2(C.ComponentXY[Channel * 2], C.ComponentXY[Channel * 2 + 1]);
+		int2 MergedTexturePosition =
+			(XY + InMergedComponentsIndexOffset) * (SUBSECTION_SIZE_QUADS * NUM_SUBSECTIONS)
+			- Subsection
+			+ ComponentVertex;
+
+		const uint ArrayIndex = ArrayIndices[Channel];
+
+		// Don't modify landscape components outside of 
+		// the processed bounds (if the shader is run for such components)
+		// and empty channels (ArrayIndex == 255).
+		const bool bShouldProcess = (IsComponentXYInBounds(XY) && (ArrayIndex != 255));
+
+		const float ChannelValue = bShouldProcess 
+			                           ? InMerged[uint3(MergedTexturePosition, ArrayIndex)]
+			                           : InValue[Channel];
+
+		OutValue[Channel] = ChannelValue;
+	}
+
+	OutLandscapeTexture[Texel] = OutValue;
+#elif MERGE_HEIGHTMAP
+	const uint Channel = 0;
+	const int2 XY = int2(C.ComponentXY[Channel * 2], C.ComponentXY[Channel * 2 + 1]);
+	int2 MergedTexturePosition =
+		(XY + InMergedComponentsIndexOffset) * (SUBSECTION_SIZE_QUADS * NUM_SUBSECTIONS)
+		- Subsection
+		+ ComponentVertex;
+
+	// Don't modify landscape components outside of 
+	// the processed bounds (if the shader is run for such components)
+	if (!IsComponentXYInBounds(XY))
+	{
+	    return;
+	}
+
+#if SKIP_BORDER_PIXES
+	// Don't modify the last row/column in the last component along X/Y axis (in the processed bounds), because the content
+	// of that last row/column needs to match the content of the first row/column of the neighbor component. 
+	// And as we don't modify the neighbor component, we also shouldn't modify the last row/column of pixels.
+	// The same applies to the first row/column in the first component along X/Y.
+    const bool bIsFirstColumnComp = (XY.x == InBoundsMinComponentXY.x);
+    const bool bIsFirstRowComp = (XY.y == InBoundsMinComponentXY.y);
+    const bool bIsFirstColumnPixel = (ComponentVertex.x == 0);
+    const bool bIsFirstRowPixel = (ComponentVertex.y == 0);
+	
+    const bool bIsLastColumnComp = (XY.x == InBoundsMaxComponentXY.x);
+    const bool bIsLastRowComp = (XY.y == InBoundsMaxComponentXY.y);
+    const bool bIsLastColumnPixel = (ComponentVertex.x == (LandscapeComponentSizeVerts - 1));
+    const bool bIsLastRowPixel = (ComponentVertex.y == (LandscapeComponentSizeVerts - 1));
+	
+    if ((bIsFirstColumnComp && bIsFirstColumnPixel) || (bIsFirstRowComp && bIsFirstRowPixel)
+		|| (bIsLastColumnComp && bIsLastColumnPixel) || (bIsLastRowComp && bIsLastRowPixel))
+    {
+        return;
+    }
+#endif
+
+    #if UNPACK_HEIGHTMAP
+        OutLandscapeTexture[Texel] = float4(PackNormalizedHeight(InMerged[MergedTexturePosition]), 0, 0);
+	#else
+		OutLandscapeTexture[Texel] = InMerged[MergedTexturePosition];
+	#endif
+#endif
+}

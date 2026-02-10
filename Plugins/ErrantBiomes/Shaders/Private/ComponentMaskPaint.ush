@@ -1,0 +1,146 @@
+#ifndef ERRANT_BIOMES_COMPONENT_MASK_PAINT
+#define ERRANT_BIOMES_COMPONENT_MASK_PAINT 1
+
+#include "/Plugin/ErrantBiomesUtilities/PaintVisualization.ush"
+#include "Utils/DrawValueGrid.ush"
+
+float3 GetMask(
+	const float4 Color,
+	const float VisualizationAlpha,
+	const float MultiPreview,
+	const float2 TexCoord,
+	const Texture2D TextureData,
+	const Texture2D ColorTexture,
+	const FRemapValueSettings RemapSettings)
+{
+	// SingleMaskVisualization
+	const float SingleMaskValue =
+		RemapSettings.Remap(Texture2DSample(TextureData, View.MaterialTextureBilinearClampedSampler, TexCoord).r);
+	const float3 SingleMaskRGB = lerp((float3) 0.0f, Color.rgb, SingleMaskValue);
+	const float4 SingleMask = float4(SingleMaskRGB, Color.a);
+
+	// Multiple Masks Visualization
+	const float4 MultiMaskTextureSample =
+		Texture2DSample(ColorTexture, View.MaterialTextureBilinearClampedSampler, TexCoord);
+	const float3 MultiMaskRGB =
+		lerp((float3) 0.0f, MultiMaskTextureSample.rgb, RemapSettings.Remap(MultiMaskTextureSample.a));
+	const float4 MultiMask = float4(MultiMaskRGB, VisualizationAlpha);
+
+	return lerp(SingleMask, MultiMask, MultiPreview).rgb;
+}
+
+float4 GetColorAndOpacity(
+	const FMaterialPixelParameters MaterialPixelParameters,
+
+	const float2 TexCoord,
+	const float3 ComponentXY,
+
+	// SingleMaskData
+	const Texture2D TextureData,
+	const float4 Color,
+
+	//MultiMaskData
+	const float MultiPreview,
+	const Texture2D ColorTexture,
+
+	// Brush params
+	const float ShouldShowBrush,
+	const float2 BrushCenter_WS,
+	const float BrushRadius_WS,
+	const float BrushHardness,
+	const float BrushValue,
+	const float BrushShapeType,
+	const Texture2D BrushShapeTexture,
+	const SamplerState BrushShapeTextureSampler,
+	const float BrushShapeTextureScale,
+	const float BrushOutlineThickness,
+
+	// Visualization opacity
+	const float Opacity,
+	const float OpacityThresholdValue,
+	const float ZOffset,
+
+	// Remap settings
+	const float RemapRangeMin,
+	const float RemapRangeMax,
+	const float RemapRangeUseCurve,
+	const Texture2D RemapRangeCurve,
+
+	// DrawValueGrid
+	const Texture2D MipMappedData,
+	const SamplerState MipMappedDataSampler,
+	const Texture2D TileGrid,
+	const float VisualizeValues,
+	const float VisualizeValuesScaling,
+	const float LandscapeComponentSize)
+{
+	const bool bShouldShowBrush = (ShouldShowBrush > 0.5f);
+	const bool bVisualizeValues = (VisualizeValues != 0);
+
+	FRemapValueSettings RemapSettings;
+	RemapSettings.Min = RemapRangeMin;
+	RemapSettings.Max = RemapRangeMax;
+	RemapSettings.UseCurve = RemapRangeUseCurve;
+	RemapSettings.Curve = RemapRangeCurve;
+	RemapSettings.Sampler = View.MaterialTextureBilinearClampedSampler;
+
+	const float2 PixelLoc_WS = (float2) LWCToFloat(GetWorldPosition(MaterialPixelParameters));
+
+	const float3 MaskColor = GetMask(Color, Opacity, MultiPreview, TexCoord, TextureData, ColorTexture, RemapSettings);
+
+	const float BrushShapeValue =
+		(bShouldShowBrush ? GetBrushShapeValue(
+								PixelLoc_WS,
+								TexCoord + ComponentXY.xy,
+								BrushCenter_WS,
+								BrushRadius_WS,
+								BrushShapeType,
+								BrushShapeTexture,
+								BrushShapeTextureSampler,
+								BrushShapeTextureScale)
+						  : 0.f);
+
+	const float BrushShapeAlpha =
+		(bShouldShowBrush ? GetBrushShapeAlpha(PixelLoc_WS, BrushCenter_WS, BrushRadius_WS, BrushHardness) : 0.f);
+
+	const float BrushShapeOutline =
+		(bShouldShowBrush
+			 ? GetBrushShapeOutline(PixelLoc_WS, BrushShapeType, BrushCenter_WS, BrushRadius_WS, BrushOutlineThickness)
+			 : 0.f);
+
+	const float3 BrushShapeColorRemapped = Color.rgb * RemapSettings.Remap(BrushValue);
+
+	// Grid
+	float3 Grid = (float3) 0.f;
+
+	if (bVisualizeValues)
+	{
+		float2 TextureSize;
+		TextureData.GetDimensions(TextureSize.x, TextureSize.y);
+
+		const float MipLevel = GetMip(
+			(int) VisualizeValuesScaling,
+			log2(LandscapeComponentSize),
+			(float3) LWCToFloat(ResolvedView.WorldCameraOrigin).xyz,
+			(float3) LWCToFloat(GetObjectWorldPosition(MaterialPixelParameters)).xyz,
+			(float3) LWCToFloat(GetWorldPosition(MaterialPixelParameters)).xyz,
+			ZOffset);
+
+		const float4 SampledValue = Texture2DSampleLevel(MipMappedData, MipMappedDataSampler, TexCoord, MipLevel);
+
+		Grid = DrawGrid(MaterialPixelParameters, SampledValue.r, MipLevel, TileGrid, TexCoord * TextureSize);
+	}
+
+	// We want the BrushShape to be on top of the mask.
+	const float3 OutColor =
+		abs(Grid - (BrushShapeOutline + lerp(MaskColor, BrushShapeColorRemapped, BrushShapeAlpha * BrushShapeValue)));
+
+	// OpacityThresholdValue impacts only the mask, not the BrushShape.
+	const float MaskColorMax = GetMax(MaskColor);
+	const float OutOpacity =
+		(MaskColorMax > OpacityThresholdValue ? Opacity : lerp(0.f, Opacity, BrushShapeAlpha * BrushShapeValue));
+
+	return float4(OutColor.rgb, OutOpacity);
+}
+
+#endif

@@ -1,0 +1,20 @@
+#include "/Engine/Public/Platform.ush"
+
+Texture2D<float> InCurveLut;
+Texture2D<float> In;
+RWTexture2D<float> Out;
+
+SamplerState CurveLutSampler;
+SamplerState InputSampler;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 Id : SV_DispatchThreadID)
+{
+	// ReSharper disable once CppLocalVariableMayBeConst
+	float2 OutSize = 0;
+	Out.GetDimensions(OutSize.x, OutSize.y);
+	const float2 UV = float2(Id.xy) / (OutSize - 1);
+
+	const float InputValue = In.SampleLevel(InputSampler, UV, 0);
+	Out[Id.xy] = InCurveLut.SampleLevel(CurveLutSampler, float2(InputValue, 0.0), 0);
+}

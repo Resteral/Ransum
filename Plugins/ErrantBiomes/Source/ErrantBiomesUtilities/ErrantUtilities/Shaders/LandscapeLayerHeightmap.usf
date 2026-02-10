@@ -1,0 +1,47 @@
+#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+RWTexture2D<float4> OutCombined;
+// This is needed so that we don't need to actually READ from OutCombined -> this way we can avoid the issue of UAV limitation on D3D11 hardware
+Texture2D<float4> InCombined;
+int2 InCombinedTextureOffset;
+
+Texture2D<float4> InLayerHeightmap;
+int2 InLayerHeightmapOffset;
+
+float InAlpha;
+int2 InSize;
+
+static const uint GSetInsteadOfAdd = SET_INSTEAD_OF_ADD;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void LandscapeLayerHeightmap(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const int2 Id = DispatchId.xy;
+
+	// Number of threads is clamped, but we can't copy the same pixel more than once when adding data
+	if (Id.x >= InSize.x || Id.y >= InSize.y)
+	{
+		return;
+	}
+	else
+	{
+		const int2 LayerHeightmapTexel = Id + InLayerHeightmapOffset;
+		const int2 CombinedTexel = Id + InCombinedTextureOffset;
+
+		const float4 LayerHeightmapFullValue = InLayerHeightmap[LayerHeightmapTexel];
+		const float LayerHeight = UnpackHeight(LayerHeightmapFullValue.rg);
+
+		float FinalValue = LayerHeight * InAlpha;
+
+		if (!GSetInsteadOfAdd)
+		{
+			const float4 CurrentHeightmapFullValue = InCombined[CombinedTexel];
+			const float CurrentHeight = UnpackHeight(CurrentHeightmapFullValue.rg);
+			FinalValue += CurrentHeight;
+		}
+
+		OutCombined[CombinedTexel] = float4(PackHeight(FinalValue), 0.0f, 0.0f);
+	}
+}
+// 133ac13f-aa4e-48d2-ab19-bdad91c138b5 Comment to force update the shader, see git commit(blame) for more info

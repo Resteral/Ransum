@@ -1,0 +1,43 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> Out;
+Texture2D In;
+
+float4x4 InUVTransform;
+float InMultiplier;
+float InContrast;
+SamplerState InSampler;
+uint InLODBias;
+float InLevelsInMin;
+float InLevelsInMax;
+float InLevelsOutMin;
+float InLevelsOutMax;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	uint Width, Height;
+	Out.GetDimensions(Width, Height);
+
+	float2 UV = float2(Texel) / float2(Width, Height);
+	UV = mul(float4(UV, 0, 1), InUVTransform).xy;
+
+	float Value = In.SampleLevel(InSampler, UV, InLODBias);
+
+#if INVERT
+	Value = 1.0f - Value;
+#endif
+
+	// Apply levels, kinda like Photoshop
+	Value = saturate(Value - InLevelsInMin) / saturate(InLevelsInMax - InLevelsInMin);
+	Value = saturate(Value * saturate(InLevelsOutMax - InLevelsOutMin) + InLevelsOutMin);
+
+	Value *= InMultiplier;
+
+	// Apply contrast
+	Value = pow(Value, InContrast);
+
+	Out[Texel] = Value;
+}

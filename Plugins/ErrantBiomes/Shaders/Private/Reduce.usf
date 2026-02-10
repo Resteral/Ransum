@@ -1,0 +1,53 @@
+#include "/Engine/Public/Platform.ush"
+
+Texture2D<float> In;
+RWTexture2D<float> Out;
+
+static const uint GNumThreads = NUM_THREADS_XY * NUM_THREADS_XY;
+
+groupshared float GSharedData[GNumThreads];
+
+[numthreads(NUM_THREADS_XY, NUM_THREADS_XY, 1)]
+void ReduceMax(
+	const uint3 GroupThreadId : SV_GroupThreadID,
+	const uint GroupIndex : SV_GroupIndex,
+	const uint3 GroupId : SV_GroupID) {
+	
+	if (GNumThreads == 1)
+	{
+		// clang-format off
+		Out[uint2(0, 0)] =
+			max(In[uint2(0, 0)],
+			max(In[uint2(1, 0)],
+			max(In[uint2(0, 1)],
+				In[uint2(1, 1)])));
+		// clang-format on
+		return;
+	}
+
+	static const uint Offset = NUM_THREADS_XY;
+	const uint2 Texel = GroupThreadId.xy + GroupId.xy * NUM_THREADS_XY * 2;
+	// clang-format off
+	GSharedData[GroupIndex] =
+		max(In[Texel + uint2(0,		 0)],
+		max(In[Texel + uint2(Offset, 0)],
+		max(In[Texel + uint2(0,	     Offset)],
+			In[Texel + uint2(Offset, Offset)])));
+	// clang-format on
+
+	GroupMemoryBarrierWithGroupSync();
+
+	for (uint Stride = ceil(float(GNumThreads) / 2.F); Stride > 0; Stride >>= 1)
+	{
+		if (GroupIndex < Stride)
+		{
+			GSharedData[GroupIndex] = max(GSharedData[GroupIndex], GSharedData[GroupIndex + Stride]);
+		}
+		GroupMemoryBarrierWithGroupSync();
+	}
+
+	if (GroupIndex == 0)
+	{
+		Out[GroupId.xy] = GSharedData[0];
+	}
+}

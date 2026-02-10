@@ -1,0 +1,96 @@
+#ifndef ERRANT_BIOMES_COMPONENT_TEXTURE_DEBUG
+#define ERRANT_BIOMES_COMPONENT_TEXTURE_DEBUG 1
+
+#include "/Engine/Public/Platform.ush"
+#include "Utils/DrawValueGrid.ush"
+
+float3 ReadTextureValue(const Texture2D Texture, const float2 TexCoord, const float4 UVScaleAndOffset)
+{
+	const float2 UV = UVScaleAndOffset.ba + (UVScaleAndOffset.rg * TexCoord);
+	float2 TextureSize;
+	Texture.GetDimensions(TextureSize.x, TextureSize.y);
+
+	// We load instead of sampling as our textures are usually low resolution and bilinear sampling leaves seams
+	return Texture.Load(int3(UV * TextureSize, 0)).xyz;
+}
+
+float4 GetColorAndOpacity(
+	const FMaterialPixelParameters Parameters,
+	const Texture2D Texture,
+	const float UseMultiPreview,
+	const Texture2D MultiPreviewTexture,
+	const float2 TexCoord,
+	const float4 UVScaleAndOffset,
+	const float4 ErrorColor,
+	const float4 Color,
+	const float UseConstantValue,
+	const float3 ConstantValue,
+	const float Error,
+	const float ShowVectorValues,
+	const float ValuesMultiplier,
+	const float VisualizeValues,
+	const float VisualizeValuesScaling,
+	const Texture2D FontAtlas,
+	const Texture2D MipMappedData,
+	const SamplerState MipMappedDataSampler,
+	const float LandscapeComponentSize,
+	const float ZOffset)
+{
+	float3 EmissiveColor;
+	float Alpha;
+	if (Error > 0.5f)
+	{
+		EmissiveColor = abs(ReadTextureValue(Texture, TexCoord, UVScaleAndOffset) - ErrorColor.rgb);
+		Alpha = ErrorColor.a;
+	}
+	else
+	{
+		const float3 Value =
+			UseConstantValue > 0.5 ? ConstantValue : ReadTextureValue(Texture, TexCoord, UVScaleAndOffset);
+
+		float3 SingleMask =
+			lerp(lerp((float3) 0.f, Color.rgb, saturate(Value.r)), Value, ShowVectorValues) * ValuesMultiplier;
+
+		const float4 MultiMask =
+			Texture2DSample(MultiPreviewTexture, View.MaterialTextureBilinearClampedSampler, TexCoord);
+
+		EmissiveColor = lerp(SingleMask, MultiMask.rgb, UseMultiPreview);
+		Alpha = Color.a;
+	}
+
+	if (VisualizeValues != 0.0)
+	{
+		float2 TextureSize;
+		Texture.GetDimensions(TextureSize.x, TextureSize.y);
+
+		const float MipLevel = GetMip(
+			(int) VisualizeValuesScaling,
+			log2(LandscapeComponentSize),
+			(float3) LWCToFloat(ResolvedView.WorldCameraOrigin).xyz,
+			(float3) LWCToFloat(GetObjectWorldPosition(Parameters)).xyz,
+			(float3) LWCToFloat(GetWorldPosition(Parameters)).xyz,
+			ZOffset);
+
+		float4 SampledValue = UseConstantValue > 0.5
+								  ? float4(ConstantValue, 0)
+								  : Texture2DSampleLevel(MipMappedData, MipMappedDataSampler, TexCoord, MipLevel);
+
+		if (SampledValue.r > 1.0 || 0.0 > SampledValue.r)
+		{
+			SampledValue.r = 1.1;  // this should display empty grid until we support larger value  range
+		}
+
+		float3 Grid = DrawGrid(Parameters, SampledValue.r, MipLevel, FontAtlas, TexCoord * TextureSize);
+
+		EmissiveColor = abs(Grid - EmissiveColor);
+	}
+
+	return float4(EmissiveColor, Alpha);
+}
+
+float3 GetWorldPositionOffset(const float HeightmapValue, const float ZOffset)
+{
+	return float3(0.0f, 0.0f, HeightmapValue + ZOffset);
+}
+
+#endif

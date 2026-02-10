@@ -1,0 +1,47 @@
+﻿#include "/Engine/Public/Platform.ush"
+#include "AlignToMesh.ush"
+
+#define FALLOFF_ATTRIBUTE_VERTEX_COLOR 0
+#define FALLOFF_ATTRIBUTE_UV 1
+
+#ifndef FALLOFF_ATTRIBUTE
+#define FALLOFF_ATTRIBUTE FALLOFF_ATTRIBUTE_VERTEX_COLOR
+#endif
+
+Buffer<float4> InLocalToWorldInstanceBuffer;
+float4x4 InWorldToScreen;
+
+struct FInterpolantsVSToPS
+{
+	float4 ScreenPosition : SV_POSITION;
+	float Falloff : TEXCOORD0;
+};
+
+
+void VS(
+	const in float3 InPosition : ATTRIBUTE0,
+#if FALLOFF_ATTRIBUTE == FALLOFF_ATTRIBUTE_VERTEX_COLOR
+		const in float4 InFalloff : ATTRIBUTE1,
+#elif FALLOFF_ATTRIBUTE == FALLOFF_ATTRIBUTE_UV
+		const in float2 InFalloff : ATTRIBUTE1,
+#else
+#error "Unknown falloff attribute"
+#endif
+	const uint InInstanceID : SV_InstanceID,
+	out FInterpolantsVSToPS Out)
+{
+	const float4x4 LocalToWorld = float4x4(InLocalToWorldInstanceBuffer[InInstanceID * 4], InLocalToWorldInstanceBuffer[InInstanceID * 4 + 1], InLocalToWorldInstanceBuffer[InInstanceID * 4 + 2], InLocalToWorldInstanceBuffer[InInstanceID * 4 + 3]);
+	
+	const float4 LocalPosition = float4(InPosition, 1);
+	const float4 WorldPosition = mul(LocalPosition, LocalToWorld);
+	
+	Out.ScreenPosition = mul(WorldPosition, InWorldToScreen);
+
+	Out.Falloff = CalculateFalloff(InFalloff.xy);
+}
+
+void PS(const in FInterpolantsVSToPS In, out float4 OutColor : SV_Target0)
+{
+	OutColor = float4(1.0 - In.Falloff, 0, 0, 0);
+}
+// 2869ecd4-8e80-4d67-b466-30d3edb328a7 Comment to force update the shader, see git commit(blame) for more info

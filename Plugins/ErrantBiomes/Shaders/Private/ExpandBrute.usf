@@ -1,0 +1,47 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomesUtilities/TextureType.ush"
+
+Texture2D<TEXTURE_TYPE> InputTexture;
+
+// Texture to expand in given search distance
+// max value will be kept if multiple non zero values are found
+RWTexture2D<TEXTURE_TYPE> ExpandUAV;
+
+// Distance in which to search for values. Positive and negative direction
+uint SearchDistance;
+
+#if PASS_ENUM == 0
+	// Horizontal pass
+	#define HORIZONTAL 1
+	#define VERTICAL 0
+#else
+	// Vertical pass
+	#define HORIZONTAL 0
+	#define VERTICAL 1
+#endif
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	const uint2 Dir = uint2(HORIZONTAL, VERTICAL);
+
+	// Search in positive direction
+	TEXTURE_TYPE Value = InputTexture[Texel];
+	for (uint Stride = 1; Stride < SearchDistance; ++Stride)
+	{
+		const uint2 SampleTexel = Texel + Dir * Stride;
+		Value = max(Value, InputTexture[SampleTexel]);	
+	}
+
+	// Search in negative dir
+	for (uint Stride = 1; Stride < SearchDistance; ++Stride)
+	{
+		const uint2 SampleTexel = Texel - Dir * Stride;
+		Value = max(Value, InputTexture[SampleTexel]);	
+	}
+
+	ExpandUAV[Texel] = Value;
+}

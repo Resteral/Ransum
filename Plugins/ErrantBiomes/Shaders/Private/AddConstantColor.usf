@@ -1,0 +1,8 @@
+#include "/Engine/Private/Common.ush"
+#include "/Engine/Public/Platform.ush"
+
+float4 InColor;
+void Main(in float4 SvPosition : SV_Position, out float4 OutColor : SV_Target0)
+{
+	OutColor = InColor;
+}

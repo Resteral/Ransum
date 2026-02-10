@@ -1,0 +1,78 @@
+﻿#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+RWTexture2D<float> OutUnpackedHeight;
+RWTexture2D<float4> OutPackedHeight;
+Texture2D<float4> InPackedHeight;
+Texture2D<float> InUnpackedHeight;
+
+int2 InPackedHeightOffset;
+
+static const bool GNormalize = NORMALIZE_HEIGHT;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Unpack(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	uint Width, Height;
+	OutUnpackedHeight.GetDimensions(Width, Height);
+	if (Texel.x >= Width || Texel.y >= Height)
+	{
+		return;
+	}
+
+	const uint2 CurrentHeightTexel = Texel + InPackedHeightOffset;
+	const float2 CurrentHeight = InPackedHeight[CurrentHeightTexel].xy;
+
+	if (GNormalize)
+	{
+		OutUnpackedHeight[Texel] = UnpackAndNormalizeHeight(CurrentHeight);
+	}
+	else
+	{
+		OutUnpackedHeight[Texel] = UnpackHeight(CurrentHeight);
+	}
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Pack(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	uint Width, Height;
+	OutPackedHeight.GetDimensions(Width, Height);
+	if (Texel.x >= Width || Texel.y >= Height)
+	{
+		return;
+	}
+
+	const float UnpackedHeight = InUnpackedHeight[Texel].r;
+
+	if (GNormalize)
+	{
+		OutPackedHeight[Texel] = float4(PackNormalizedHeight(UnpackedHeight), 0, 0);
+	}
+	else
+	{
+		OutPackedHeight[Texel] = float4(PackHeight(UnpackedHeight), 0, 0);
+	}
+}
+
+RWTexture2D<float> OutNormalized;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Normalize(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+
+	uint Width, Height;
+	OutNormalized.GetDimensions(Width, Height);
+	if (Texel.x >= Width || Texel.y >= Height)
+	{
+		return;
+	}
+
+	OutNormalized[Texel] = DenormalizeHeight(InUnpackedHeight[Texel]);
+}
+// ee50a511-4593-4c8e-8801-2f7890a7d144 Comment to force update the shader, see git commit(blame) for more info

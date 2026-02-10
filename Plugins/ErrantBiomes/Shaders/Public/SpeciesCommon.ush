@@ -1,0 +1,21 @@
+#if !defined(SPECIES_COMMON_INCLUDED)
+#define SPECIES_COMMON_INCLUDED
+
+/**
+ * float3 Location;
+ * float Padding;
+ * half3 Scale;
+ * half3 Rotation;
+ * uint Index;	
+ */
+struct FSpeciesTransform
+{
+	float3 Location;
+	float Padding;
+	uint ScaleX_Y;
+	uint ScaleZ_Pitch;
+	uint Yaw_Roll;
+	uint Index;	
+};
+
+#endif // !defined(SPECIES_COMMON_INCLUDED)

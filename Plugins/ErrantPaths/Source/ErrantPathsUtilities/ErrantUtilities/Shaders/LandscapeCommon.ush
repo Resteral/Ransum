@@ -1,0 +1,61 @@
+#pragma once
+
+#include "/Engine/Public/Platform.ush"
+
+static const float GHeightMax = 32768;
+static const float GHeightMin = -32768;
+
+float2 PackHeight(float Height)
+{
+	Height = clamp(Height, GHeightMin, GHeightMax);
+	Height += GHeightMax;
+	const float Floored = floor(Height);
+	float2 Packed = float2(floor(Floored / 256.0), fmod(Floored, 256.0));
+	Packed = floor(Packed) / 255.0;
+	return Packed;
+}
+
+float UnpackHeight(const float2 PackedHeight)
+{
+	return clamp(float(((int) round(PackedHeight.r * 255.0) << 8) | (int) round(PackedHeight.g * 255.0)), 0.0, 65536.0)
+		   - GHeightMax;
+}
+
+float max3(const float3 x)
+{
+	return max3(x.x, x.y, x.z);
+}
+
+float NormalizeHeight(const float Height)
+{
+	return Height / GHeightMax;
+}
+
+float DenormalizeHeight(const float Height)
+{
+	return Height * GHeightMax;
+}
+
+float2 PackNormalizedHeight(const float Height)
+{
+	return PackHeight(DenormalizeHeight(Height));
+}
+
+float UnpackAndNormalizeHeight(const float2 PackedHeight)
+{
+	return NormalizeHeight(UnpackHeight(PackedHeight));
+}
+
+#define TERRAIN_ZSCALE (1.0f/128.0f)
+
+float ScaleHeight(const float InHeight, const float InLandscapeScaleZ)
+{
+	return (InHeight - GHeightMax) * InLandscapeScaleZ * TERRAIN_ZSCALE;
+}
+
+float UnscaleHeight(const float InScaledHeight, const float InLandscapeScaleZ)
+{
+	return InScaledHeight / InLandscapeScaleZ / TERRAIN_ZSCALE + GHeightMax;
+}
+
+// 65997ff5-4fda-4025-a055-d556a0bdc2c0 Comment to force update the shader, see git commit(blame) for more info

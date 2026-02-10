@@ -1,0 +1,58 @@
+#ifndef ERRANT_BIOMES_COMPONENT_BIOME_PAINT
+#define ERRANT_BIOMES_COMPONENT_BIOME_PAINT 1
+
+#include "/Engine/Public/Platform.ush"
+
+float ComponentBiomePaintBrushShape(const float2 BrushLocation, const float2 PixelLocation, const float Radius)
+{
+	return 1.0 - saturate(distance(BrushLocation, PixelLocation) - Radius);
+}
+
+float PointSample(const Texture2D Texture, const float2 TextureSize, const float2 UV)
+{
+	const float2 Texel = floor(UV * TextureSize);
+	const float Sample = Texture[Texel].r;
+	return Sample;
+}
+
+float3 PointSampleRGB(const Texture2D Texture, const float2 TextureSize, const float2 UV)
+{
+	const float2 Texel = floor(UV * TextureSize);
+	const float3 Sample = Texture[Texel].rgb;
+
+	return Sample;
+}
+
+float3 GetComponentBiomePaintColor(
+	const Texture2D BiomeColorsTex,
+	const Texture2D TextureData,
+	const float2 TexCoord,
+	const float BrushValue,
+	const float2 BrushLocation,
+	const float2 PixelLocation,
+	const float BrushRadius)
+{
+	float2 DataTexDimensions;
+	TextureData.GetDimensions(DataTexDimensions.x, DataTexDimensions.y);
+
+	float2 ColorTexDimension;
+	BiomeColorsTex.GetDimensions(ColorTexDimension.x, ColorTexDimension.y);
+
+	const float2 DataValue = float2(PointSample(TextureData, DataTexDimensions, TexCoord), 0.0);
+	const float3 CurrentBiomeValues = PointSampleRGB(BiomeColorsTex, ColorTexDimension, DataValue);
+
+	const float3 BrushVisualizationColor = PointSampleRGB(BiomeColorsTex, ColorTexDimension, float2(BrushValue, 0.0));
+
+	const float BrushShape = ComponentBiomePaintBrushShape(BrushLocation.xy, PixelLocation.xy, BrushRadius);
+	const float BrushOutline =
+		BrushShape - ComponentBiomePaintBrushShape(BrushLocation.xy, PixelLocation.xy, BrushRadius * 0.95);
+
+	return lerp(CurrentBiomeValues, BrushVisualizationColor, BrushShape) + BrushOutline;
+}
+
+float3 GetWorldPositionOffset(const float HeightmapValue, const float ZOffset)
+{
+	return float3(0.0f, 0.0f, HeightmapValue + ZOffset);
+}
+
+#endif

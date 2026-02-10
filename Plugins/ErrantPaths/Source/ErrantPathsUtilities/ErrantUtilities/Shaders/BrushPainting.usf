@@ -1,0 +1,145 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> Out;
+int2 ComponentXY;
+Texture2D<float> BrushShapeTexture;
+Texture2D<float> BeforeStrokeTexture;
+float BrushShapeTextureScale;
+float2 BrushPosUV;
+float BrushRadiusUV;
+float BrushValue;
+float BrushHardness;
+float2 OutputMinMax;
+
+#define SQUARE_ROOT_2_DIVIDED_BY_2 0.7071067811
+
+#define SHAPE_CIRCLE 0
+#define SHAPE_STAMP 1
+#define SHAPE_TILING 2
+
+float Blend(const uint2 Texel, const float BrushValue)
+{
+	const float BeforeStrokeValue = BeforeStrokeTexture[Texel];
+	const float CurrentValue = Out[Texel];
+
+#if BRUSH_BLENDING_MODE == 0  // Replace
+	return BrushValue;
+#elif BRUSH_BLENDING_MODE == 1	// Add
+	return BeforeStrokeValue + BrushValue;
+#elif BRUSH_BLENDING_MODE == 2	// Subtract
+	return BeforeStrokeTexture[Texel] - BrushValue;
+#elif BRUSH_BLENDING_MODE == 3	// Multiply
+	return BeforeStrokeTexture[Texel] * BrushValue;
+#elif BRUSH_BLENDING_MODE == 4	// Max
+	return max(BeforeStrokeTexture[Texel], BrushValue);
+#elif BRUSH_BLENDING_MODE == 5	// Min
+	return min(BeforeStrokeTexture[Texel], BrushValue);
+#else
+#error "Invalid Brush Blending Mode"
+#endif
+}
+
+float Map(const float2 InputRange, const float2 OutputRange, const float Value)
+{
+	const float Slope = (OutputRange.y - OutputRange.x) / (InputRange.y - InputRange.x);
+
+	return OutputRange.x + Slope * (Value - InputRange.x);
+}
+
+float GetBrushShapeValueAt(float2 DispatchUV)
+{
+#if BRUSH_SHAPE == SHAPE_CIRCLE
+	return 1.f;
+#elif BRUSH_SHAPE == SHAPE_STAMP
+	const float BrushRadiusUVScaled = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadiusUV;
+
+	const float2 OutputRange = float2(0.f, 1.f);
+
+	const float2 MappedUV = float2(
+		Map(float2(BrushPosUV.x - BrushRadiusUVScaled, BrushPosUV.x + BrushRadiusUVScaled), OutputRange, DispatchUV.x),
+		Map(float2(BrushPosUV.y - BrushRadiusUVScaled, BrushPosUV.y + BrushRadiusUVScaled), OutputRange, DispatchUV.y));
+
+	float2 BrushShapeSize = 0.f;
+	BrushShapeTexture.GetDimensions(BrushShapeSize.x, BrushShapeSize.y);
+
+	const float2 BrushShapeXY = lerp(float2(0.f, 0.f), BrushShapeSize, MappedUV);
+
+	return BrushShapeTexture[BrushShapeXY];
+#elif BRUSH_SHAPE == SHAPE_TILING
+	DispatchUV += ComponentXY;
+	DispatchUV = float2(frac(DispatchUV.x / BrushShapeTextureScale), frac(DispatchUV.y / BrushShapeTextureScale));
+
+	float2 BrushShapeSize = 0.f;
+	BrushShapeTexture.GetDimensions(BrushShapeSize.x, BrushShapeSize.y);
+
+	const float2 BrushShapeXY = lerp(float2(0.f, 0.f), BrushShapeSize, DispatchUV);
+
+	return BrushShapeTexture[BrushShapeXY];
+#else
+#error "Invalid Brush Shape Type"
+#endif
+
+	return 0;
+}
+
+bool ShouldDiscard(const float2 UV, const float BrushDistanceUV)
+{
+#if BRUSH_SHAPE == SHAPE_STAMP
+	// Scale radius so stamp is inside a circle with BrushRadius.
+	const float BrushRadiusUVScaled = SQUARE_ROOT_2_DIVIDED_BY_2 * BrushRadiusUV;
+
+	const float2 LeftBoundsUV = BrushPosUV - BrushRadiusUVScaled;
+	const float2 RightBoundsUV = BrushPosUV + BrushRadiusUVScaled;
+
+	if (UV.x < LeftBoundsUV.x || UV.x > RightBoundsUV.x || UV.y < LeftBoundsUV.y || UV.y > RightBoundsUV.y)
+	{
+		return true;
+	}
+#else
+	if (BrushDistanceUV > BrushRadiusUV)
+	{
+		return true;
+	}
+#endif
+
+	return false;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)] void BrushPaint(const uint3 DispatchId
+														: SV_DispatchThreadID)
+{
+	// ReSharper disable once CppLocalVariableMayBeConst
+	float2 OutSize = 0;
+	Out.GetDimensions(OutSize.x, OutSize.y);
+	const float2 UV = float2(DispatchId.xy) / OutSize;
+
+	const float BrushDistanceUV = distance(BrushPosUV, UV);
+
+	if (ShouldDiscard(UV, BrushDistanceUV))
+	{
+		return;
+	}
+
+	const float BrushShape = GetBrushShapeValueAt(UV);
+	const float BrushValueShaped = lerp(0, BrushValue, BrushShape);
+	const float Blended = Blend(DispatchId.xy, BrushValueShaped);
+
+#if WITH_FALLOFF
+	{
+		// We Need to scale the uv if we want to achieve a round falloff at lower values
+		const float FalloffUV = distance(BrushPosUV * 2 - 1, UV * 2 - 1) / BrushRadiusUV;
+
+		// Gradual hardness control with 1 BrushHardness being same as no falloff
+		const float Hardness = lerp(FalloffUV, 0, BrushHardness);
+
+		const float Output = lerp(Blended, Out[DispatchId.xy], saturate(Hardness));
+		Out[DispatchId.xy] = clamp(Output, OutputMinMax.x, OutputMinMax.y);
+	}
+#else
+	{
+		Out[DispatchId.xy] = clamp(Blended, OutputMinMax.x, OutputMinMax.y);
+	}
+#endif
+}
+
+// aa4e5c98-6128-4216-92e6-647f62228b20 Comment to force update the shader, see git commit(blame) for more info

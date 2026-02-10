@@ -1,0 +1,131 @@
+﻿#include "/Engine/Public/Platform.ush"
+
+// Based on the Epic Landscape Editor's LandscapeLayersPS.usf
+// WE NEED TO MATCH THEIR RESULTS EXACTLY, otherwise landscape system will detect changes and mark all components dirty each time
+// Landscape system creates hash from the heightmap and normalmap, and if it changes, it will mark all components dirty
+
+#if WITH_TYPED_UAV_LOADS
+RWTexture2D<UNORM float4> InOutHeightmapWithNormals;
+#define IN_HEIGHTMAP InOutHeightmapWithNormals
+#define OUT_HEIGHTMAP_WITH_NORMALS InOutHeightmapWithNormals
+#else
+RWTexture2D<UNORM float4> OutHeightmapWithNormals;
+Texture2D<UNORM float4> InHeightmap;
+#define IN_HEIGHTMAP InHeightmap
+#define OUT_HEIGHTMAP_WITH_NORMALS OutHeightmapWithNormals
+#endif
+
+float3 InLandscapeScale;
+
+// Every pixel outside those bounds should be ignored in normal calculation
+int4 InBounds;
+
+#define TERRAIN_ZSCALE (1.0f/128.0f)
+
+// Height is packed from a [0, 2^16-1] value to two bytes, each of which we need to provide as a 0-1 float for writing
+float2 PackHeight(float InHeight)
+{
+	uint Height = (uint) clamp(round(InHeight), 0.0f, 65535.0f);
+	return float2((float) (Height >> 8) / 255.0, (float) (Height & 0xFF) / 255.0);
+}
+
+float UnpackHeight(float2 InPackedHeight)
+{
+	// We used to do the inverse of PackHeight here, like this:
+	// return float(((int) round(InPackedHeight.r * 255.0) << 8) | (int) round(InPackedHeight.g * 255.0));
+
+	// However, this isn't great if you just interpolate between packed heights because that truncates the interpolation
+	// of the higher order byte. So instead we do it by multiplication, which ends up simpler.
+	return (InPackedHeight.r * 256 + InPackedHeight.g) * 255;
+}
+
+// Compute the normal of the triangle formed by the 3 points (in winding order).
+// .xyz of each point is its world space position
+// Additionally, the .w component of each point indicates its validity (valid: .w == 1, invalid: .w == 0)
+// the resulting normal will be 0 if any of the points is invalid
+float3 ComputeNullableTriangleNormal(float4 InPoint0, float4 InPoint1, float4 InPoint2)
+{
+	float3 Normal = normalize(cross(InPoint0.xyz - InPoint1.xyz, InPoint1.xyz - InPoint2.xyz));
+	return Normal * InPoint0.w * InPoint1.w * InPoint2.w;
+}
+
+float ExtractAndScaleHeight(float2 InPackedHeight)
+{
+	float Height = UnpackHeight(InPackedHeight) - 32768.0;
+	return Height * InLandscapeScale.z * TERRAIN_ZSCALE;
+}
+
+float UnscaleHeight(float InHeight)
+{
+	return InHeight / (InLandscapeScale.z * TERRAIN_ZSCALE) + 32768.0;
+}
+
+float2 UnscaleAndPackHeight(float InHeight)
+{
+	return PackHeight(UnscaleHeight(InHeight));
+}
+
+float4 LoadHeightmapScaledPosition(const int2 InCoords)
+{
+	const float2 PackedHeight = IN_HEIGHTMAP[InCoords].xy;
+	const float IsValid = InCoords.x >= InBounds.x &&
+		                  InCoords.y >= InBounds.y &&
+		                  InCoords.x < InBounds.z &&
+		                  InCoords.y < InBounds.w
+							? 1.0 : 0.0;
+	// NOTE: The 0.5 offset is just to match the behavior of LandscapeLayersPS
+	return float4((InCoords + 0.5F) * InLandscapeScale.xy + 0.5F, ExtractAndScaleHeight(PackedHeight), IsValid);
+}
+
+float3 ComputeTriangleNormal(const float4 InPoint0, const float4 InPoint1, const float4 InPoint2)
+{
+	return normalize(cross(InPoint0.xyz - InPoint1.xyz, InPoint1.xyz - InPoint2.xyz)) * InPoint0.w * InPoint1.w * InPoint2.w;
+}
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void LandscapeGenerateHeightmapNormals(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	// The triangle topology is the following (where C = center, T = top, B = bottom, L = left, R = right and Nx the normals we need to interpolate):
+	// TL ------ TT
+	// | \       | \
+	// |  \      |  \
+	// |   \     |   \
+	// | N0 \ N1 | N3 \
+	// |     \   |     \
+	// |      \  |      \
+	// |       \ |       \
+	// LL ------ CC ------ RR
+	//   \       | \       |
+	//    \      |  \      |
+	//     \     |   \     |
+	//      \ N2 | N4 \ N5 |
+	//       \   |     \   |
+	//        \  |      \  |
+	//         \ |       \ |
+	//           BB ------ BR
+
+	const int2 Coords = DispatchId.xy;
+
+	const float4 CC = LoadHeightmapScaledPosition(Coords);
+	const float4 TL = LoadHeightmapScaledPosition(Coords + int2(-1, -1));
+	const float4 TT = LoadHeightmapScaledPosition(Coords + int2(+0, -1));
+	const float4 LL = LoadHeightmapScaledPosition(Coords + int2(-1, +0));
+	const float4 RR = LoadHeightmapScaledPosition(Coords + int2(+1, +0));
+	const float4 BR = LoadHeightmapScaledPosition(Coords + int2(+1, +1));
+	const float4 BB = LoadHeightmapScaledPosition(Coords + int2(+0, +1));
+
+	const float3 N0 = ComputeNullableTriangleNormal(CC, LL, TL);
+	const float3 N1 = ComputeNullableTriangleNormal(TL, TT, CC);
+	const float3 N2 = ComputeNullableTriangleNormal(LL, CC, BB);
+	const float3 N3 = ComputeNullableTriangleNormal(RR, CC, TT);
+	const float3 N4 = ComputeNullableTriangleNormal(BR, BB, CC);
+	const float3 N5 = ComputeNullableTriangleNormal(CC, RR, BR);
+
+	float3 Normal = normalize(N0 + N1 + N2 + N3 + N4 + N5);
+	// Scale back to be 0-1 normal
+	Normal = 0.5f * Normal + 0.5f;
+
+	OUT_HEIGHTMAP_WITH_NORMALS[Coords] = float4(UnscaleAndPackHeight(CC.z), Normal.xy);
+}
+
+// b5f63c5d-5d8a-46e3-b336-3307be4cea89 Comment to force update the shader, see git commit(blame) for more info

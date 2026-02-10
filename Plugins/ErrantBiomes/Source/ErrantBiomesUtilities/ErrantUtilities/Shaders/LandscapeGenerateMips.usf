@@ -1,0 +1,118 @@
+﻿#include "/Engine/Public/Platform.ush"
+#include "LandscapeCommon.ush"
+
+// Unreal 5.0 backwards compatibility, macros are defined in 5.1
+#ifndef or
+bool  or_internal(bool  a, bool  b) { return bool(a || b); }
+bool2 or_internal(bool2 a, bool2 b) { return bool2(a.x || b.x, a.y || b.y); }
+bool3 or_internal(bool3 a, bool3 b) { return bool3(a.x || b.x, a.y || b.y, a.z || b.z); }
+bool4 or_internal(bool4 a, bool4 b) { return bool4(a.x || b.x, a.y || b.y, a.z || b.z, a.w || b.w); }
+
+#define or(a, b) or_internal(a, b)
+#endif
+
+// Based on the Epic Landscape Editor's LandscapeLayersHeightmapsPS.usf
+
+RWTexture2D<float4> Out;
+Texture2D<float4> In;
+
+uint2 InCurrentMipSubregionSize;
+uint InNumSubsections;
+
+#define HEIGHTMAP_MODE 0
+#define WEIGHTMAP_MODE 1
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void LandscapeGenerateMips(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 TextureCoordinates = DispatchId.xy;
+
+	float4 SourceSamples[4] =
+	{
+		In.Load(int3(2 * TextureCoordinates + int2(+0, +0), 0)),
+		In.Load(int3(2 * TextureCoordinates + int2(+1, +0), 0)),
+		In.Load(int3(2 * TextureCoordinates + int2(+0, +1), 0)),
+		In.Load(int3(2 * TextureCoordinates + int2(+1, +1), 0)),
+	};
+
+	// Because the borders of each landscape components are shared between neighbors, we must ensure that the parent mip's inner row/column of pixels don't contribute :
+	// 9 possible cases (only the samples marked with a * must be kept):
+	//      bIsMinBorder.x = true
+	//     |                        bIsMaxBorder.x = true
+	//     |                       |
+	//     v                       v
+	// +-------+   +-------+   +-------+
+	// | * :   |   | * : * |   |   : * |
+	// | - + - |...| - + - |...| - + - | <-- bIsMinBorder.y = true
+	// |   :   |   |   :   |   |   :   |
+	// +-------+   +-------+   +-------+
+	//    ...         ...	      ...
+	// +-------+   +-------+   +-------+
+	// | * :   |   | * : * |   |   : * |
+	// | - + - |...| - + - |...| - + - |
+	// | * :   |   | * : * |   |   : * |
+	// +-------+   +-------+   +-------+
+	//    ...         ...	      ...
+	// +-------+   +-------+   +-------+
+	// |   :   |   |   :   |   |   :   |
+	// | - + - |...| - + - |...| - + - | <-- bIsMaxBorder.y = true
+	// | * :   |   | * : * |   |   : * |
+	// +-------+   +-------+   +-------+
+
+	const bool bIsLastMip = all(InCurrentMipSubregionSize == 1);
+
+#if MODE == HEIGHTMAP_MODE
+	const uint2 RelativeTextureCoordinates = TextureCoordinates % InCurrentMipSubregionSize;
+#elif MODE == WEIGHTMAP_MODE
+	const uint2 RelativeTextureCoordinates = TextureCoordinates;
+#endif
+	bool2 bIsMinBorder = (RelativeTextureCoordinates == 0);
+	bool2 bIsMaxBorder = (RelativeTextureCoordinates == (InCurrentMipSubregionSize - 1));
+
+	// If we use subsections, we'll have an additional column/row of min border and another of max border next to them
+	if (InNumSubsections == 2)
+	{
+		const uint2 SubsectionSize = InCurrentMipSubregionSize / 2;
+		bIsMinBorder = or(bIsMinBorder, RelativeTextureCoordinates == SubsectionSize);
+		bIsMaxBorder = or(bIsMaxBorder, RelativeTextureCoordinates == SubsectionSize - 1);
+	}
+
+	const float SampleWeights[4] =
+	{
+		// On the last mip, it's ok to keep all 4 samples : all neighbors components share them :
+		((bIsMaxBorder.x || bIsMaxBorder.y) && !bIsLastMip) ? 0.0f : 1.0f,
+		((bIsMinBorder.x || bIsMaxBorder.y) && !bIsLastMip) ? 0.0f : 1.0f,
+		((bIsMaxBorder.x || bIsMinBorder.y) && !bIsLastMip) ? 0.0f : 1.0f,
+		((bIsMinBorder.x || bIsMinBorder.y) && !bIsLastMip) ? 0.0f : 1.0f,
+	};
+
+	float TotalSampleWeight = 0.0f;
+
+#if MODE == HEIGHTMAP_MODE
+	float3 HeightAndNormal = 0.0f;
+
+	UNROLL
+	for (int i = 0; i < 4; ++i)
+	{
+		HeightAndNormal += float3(UnpackHeight(SourceSamples[i].xy), SourceSamples[i].zw) * SampleWeights[i];
+		TotalSampleWeight += SampleWeights[i];
+	}
+	HeightAndNormal /= TotalSampleWeight;
+
+	Out[TextureCoordinates] = float4(PackHeight(HeightAndNormal.x), HeightAndNormal.yz);
+#elif MODE == WEIGHTMAP_MODE
+	float4 Weightmaps = 0.0f;
+
+	UNROLL
+	for (int i = 0; i < 4; ++i)
+	{
+		Weightmaps += SourceSamples[i] * SampleWeights[i];
+		TotalSampleWeight += SampleWeights[i];
+	}
+	Weightmaps /= TotalSampleWeight;
+
+	Out[TextureCoordinates] = Weightmaps;
+#endif
+}
+
+// 5e1b26b6-2e1a-46b3-b776-147dce37f104 Comment to force update the shader, see git commit(blame) for more info

@@ -1,0 +1,75 @@
+float4 QuatFromEuler(const float Pitch, const float Yaw, const float Roll)
+{
+	float Cy,Sy,Cp,Sp,Cr,Sr;
+	sincos(Yaw * 0.5, Sy, Cy);
+	sincos(Pitch * 0.5, Sp, Cp);
+	sincos(Roll * 0.5, Sr, Cr);
+
+    float4 Q;
+    Q.x =  Cr * Sp * Sy - Sr * Cp * Cy;
+    Q.y = -Cr * Sp * Cy - Sr * Cp * Sy;
+    Q.z =  Cr * Cp * Sy - Sr * Sp * Cy;
+    Q.w =  Cr * Cp * Cy + Sr * Sp * Sy;
+
+    return Q;
+}
+
+float4 QuatFromAngle(const float3 RotationAxis, const float Angle)
+{
+    float Sa, Ca;
+    sincos(Angle * 0.5, Sa, Ca);
+    return float4(RotationAxis * Sa, Ca);
+}
+
+static const float4 QMULTI_SIGN_MASK0 = float4( 1.f, -1.f, 1.f, -1.f );
+static const float4 QMULTI_SIGN_MASK1 = float4( 1.f, 1.f, -1.f, -1.f );
+static const float4 QMULTI_SIGN_MASK2 = float4( -1.f, 1.f, 1.f, -1.f );
+float4 QuatMul(const float4 Quat1, const float4 Quat2)
+{
+    float4 Result = Quat1.wwww * Quat2;
+    Result = Quat1.xxxx * Quat2.wzyx * QMULTI_SIGN_MASK0 + Result;
+    Result = Quat1.yyyy * Quat2.zwxy * QMULTI_SIGN_MASK1 + Result;
+    Result = Quat1.zzzz * Quat2.yxwz * QMULTI_SIGN_MASK2 + Result;
+    return Result;
+}
+
+// Composes a floating point value with the magnitude of 'Mag' and the sign of 'sign'.
+float CopySign(const float Mag, const float Sign)
+{
+    return (Sign >= 0) ? abs(Mag) : -abs(Mag);
+}
+
+// returns Pitch, Yaw, Roll Euler angles
+float3 EulerFromQuat(const float4 q)
+{
+    float3 Euler;
+
+    // roll (x-axis rotation)
+    const float Sinr_Cosp = 2 * (q.w * q.x + q.y * q.z);
+    const float Cosr_Cosp = 1 - 2 * (q.x * q.x + q.y * q.y);
+    Euler.z = atan2(Sinr_Cosp, Cosr_Cosp);
+
+    // pitch (y-axis rotation)
+    const float Sinp = 2 * (q.w * q.y - q.z * q.x);
+    if (abs(Sinp) >= 1)
+    {
+		const float PI = 3.1415926535897932f;
+        Euler.x = CopySign(PI / 2, Sinp); // use 90 degrees if out of range
+    }
+    else
+    {
+        Euler.x = asin(Sinp);
+    }
+
+    // yaw (z-axis rotation)
+    const float Siny_Cosp = 2 * (q.w * q.z + q.x * q.y);
+    const float Cosy_Cosp = 1 - 2 * (q.y * q.y + q.z * q.z);
+    Euler.y = atan2(Siny_Cosp, Cosy_Cosp);
+
+	// To fit with Unreal output
+	Euler.x *= -1;
+	Euler.z *= -1;
+
+    return Euler;	
+}
+// faf22b6f-41b0-4f46-b492-af7f81bcb90c Comment to force update the shader, see git commit(blame) for more info

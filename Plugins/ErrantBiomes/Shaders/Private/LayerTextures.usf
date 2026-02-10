@@ -1,0 +1,50 @@
+#include "/Engine/Public/Platform.ush"
+#include "/Plugin/ErrantBiomesUtilities/TextureType.ush"
+
+#define BLEND_MODE_ADD 0
+#define BLEND_MODE_MUL 1
+#define BLEND_MODE_SUB 2
+#define BLEND_MODE_MAX 3
+
+#ifndef BLEND_MODE
+	#error Blend mode not defined
+#endif
+
+#if BLEND_MODE == BLEND_MODE_ADD
+	#define BLEND_SIGN +
+#elif BLEND_MODE == BLEND_MODE_MUL
+	#define BLEND_SIGN *
+#elif BLEND_MODE == BLEND_MODE_SUB
+	#define BLEND_SIGN -
+#endif
+
+Texture2D<TEXTURE_TYPE> In;
+RWTexture2D<TEXTURE_TYPE> Out;
+#if SAMPLE_INPUT
+	SamplerState Sampler;
+	float InvSize;
+#endif
+
+#if MUL_VALUE
+	float MulValue;
+#endif
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Layer(const uint3 Id : SV_DispatchThreadID)
+{
+	#if defined(SAMPLE_INPUT) && !defined(TEXTURE_TYPE_UINT)
+		TEXTURE_TYPE Layer = In.SampleLevel(Sampler, float2(Id.xy) * InvSize, 0);	
+	#else
+		TEXTURE_TYPE Layer = In[Id.xy];	
+	#endif
+
+	#if MUL_VALUE
+		Layer *= MulValue;
+	#endif
+
+	#if BLEND_MODE == BLEND_MODE_MAX
+		Out[Id.xy] = max(Out[Id.xy], Layer);
+	#else
+		Out[Id.xy] = Out[Id.xy] BLEND_SIGN Layer;
+	#endif
+}

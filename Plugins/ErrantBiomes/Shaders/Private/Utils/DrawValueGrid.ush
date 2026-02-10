@@ -1,0 +1,70 @@
+#ifndef ERRANT_BIOMES_DRAW_MASK_VALUE_GRID
+#define ERRANT_BIOMES_DRAW_MASK_VALUE_GRID 1
+
+#include "/Engine/Public/Platform.ush"
+#include "/Plugin/ErrantBiomes/UEVersion/UEVersion.ush"
+
+float GetMip(
+	const int VisualizeValuesScaling,
+	const float MaxMip,
+	const float3 CameraPosition,
+	const float3 ObjectPosition,
+	const float3 AbsoluteWorldPosition,
+	const float ZOffset)
+{
+	const float DistanceModifier = 0.00018;
+
+	switch (VisualizeValuesScaling)
+	{
+		case 0:
+			return 0.f;
+		case 1:	 // Distance from Landscape
+			return floor(clamp((length(CameraPosition - (ObjectPosition + float3(0, 0, ZOffset))) * DistanceModifier), 0.0f, MaxMip));
+		case 2:	 // Distance from Pixel
+			return floor(clamp((length(CameraPosition - AbsoluteWorldPosition) * DistanceModifier), 0.0f, MaxMip));
+		default:
+			return 0.0f;
+	}
+
+	return 0.0f;
+}
+
+float GetBorder(const float2 GridXY, const float GridSize)
+{
+	const float Edge = 0.01 * GridSize;
+	if (GridXY.x < Edge || GridXY.x > GridSize - Edge || GridXY.y < Edge || GridXY.y > GridSize - Edge)
+	{
+		return 1.0;
+	}
+	return 0.0;
+}
+
+float3 DrawGrid(
+	const FMaterialPixelParameters Parameters,
+	const float InValue,
+	const float MipLevel,
+	const Texture2D TileGrid,
+	const float2 TextureXY)
+{
+	const float GridSize = pow(2.0, MipLevel);
+
+	const float2 GridXY = fmod(TextureXY, (float2) GridSize);
+
+	const float2 FontUV = fmod(GridXY, GridSize) / GridSize;
+
+	const uint Tiles = 4;
+	float2 TileUV = (float2) 1 / Tiles;
+
+	const uint Value = 10 * InValue;
+
+	const float offsetX = floor(fmod(Value, Tiles));
+	const float offsetY = floor(Value / Tiles);
+
+	const float2 OffsetUV = float2(TileUV.x * offsetX, TileUV.y * offsetY);
+	const float3 GridTexture =
+		Texture2DSampleLevel(TileGrid, View.MaterialTextureBilinearWrapedSampler, TileUV * FontUV + OffsetUV, 0).rgb;
+
+	return GridTexture + GetBorder(GridXY, GridSize);
+}
+
+#endif

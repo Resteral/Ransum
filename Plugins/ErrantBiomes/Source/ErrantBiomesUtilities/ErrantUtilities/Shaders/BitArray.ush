@@ -1,0 +1,23 @@
+#ifndef BITARRAY_INCLUDE
+#define BITARRAY_INCLUDE
+
+#ifndef BITARRAY_BUCKETSIZE
+#define BITARRAY_BUCKETSIZE 32
+#endif
+
+#ifndef BITARRAY_GET_ARRAY_ELEMENT
+#define BITARRAY_GET_ARRAY_ELEMENT(Array, ElementIndex) Array[(ElementIndex)]
+#endif
+
+#ifndef BITARRAY_FLOOR
+#define BITARRAY_FLOOR(x) floor(x)
+#endif
+
+#define BITARRAY_MASK(ElementIndex) (1 << ((ElementIndex) % BITARRAY_BUCKETSIZE))
+#define BITARRAY_INDEX(ElementIndex) BITARRAY_FLOOR(float(ElementIndex) / BITARRAY_BUCKETSIZE)
+
+#define BITARRAY_SET(Array, ElementIndex) BITARRAY_GET_ARRAY_ELEMENT(Array, BITARRAY_INDEX(ElementIndex)) |= BITARRAY_MASK(ElementIndex)
+#define BITARRAY_CLEAR(Array, ElementIndex) BITARRAY_GET_ARRAY_ELEMENT(Array, BITARRAY_INDEX(ElementIndex)) &= ~BITARRAY_MASK(ElementIndex)
+#define BITARRAY_GET(Array, ElementIndex) (BITARRAY_GET_ARRAY_ELEMENT(Array, BITARRAY_INDEX(ElementIndex)) & BITARRAY_MASK(ElementIndex)) == BITARRAY_MASK(ElementIndex)
+#endif // BITARRAY_INCLUDE
+// a2cb736c-e885-4344-aa8e-c6b808cfc610 Comment to force update the shader, see git commit(blame) for more info

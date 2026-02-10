@@ -1,0 +1,24 @@
+#ifndef ERRANT_BIOMES_LANDSCAPE_COMPONENT_SELECT
+#define ERRANT_BIOMES_LANDSCAPE_COMPONENT_SELECT 1
+
+#include "/Engine/Public/Platform.ush"
+
+float3 GetColor(
+	const float Selected,
+	const float3 SelectedColor,
+	const float Frozen,
+	const float3 FrozenColor,
+	const float Highlighted,
+	const float3 HighlightedColor)
+{
+	const float3 OutSelected = lerp((float3) 0.0f, SelectedColor, Selected);
+	const float3 OutFrozen = lerp(OutSelected, FrozenColor, Frozen);
+	return lerp(OutFrozen, HighlightedColor, Highlighted);
+}
+
+float3 GetWorldPositionOffset(const float HeightmapValue, const float ZOffset)
+{
+	return float3(0.0f, 0.0f, HeightmapValue + ZOffset);
+}
+
+#endif

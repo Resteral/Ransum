@@ -1,0 +1,147 @@
+#include "/Engine/Public/Platform.ush"
+
+#include "/Plugin/ErrantBiomesUtilities/Noise.ush"
+
+#ifndef WITH_GROUP_TEXTURE
+#define WITH_GROUP_TEXTURE 0
+#endif
+
+RWBuffer<uint> OutAsset;
+RWTexture2D<uint> OutPriority;
+
+Texture2D<float> GrowthTexture;
+Texture2D<float> DitherTexture;
+Texture2D<uint> PriorityTexture;
+
+#if WITH_GROUP_TEXTURE
+Texture2D<float> GroupTexture;
+#else
+float InGroup;
+#endif
+
+SamplerState LinSampler;
+SamplerState PointSampler;
+
+// Number of asset groups that this species has
+uint NumGroups;
+// Flat array of asset indices in all groups. Assets are uint16, so unpacking is needed
+StructuredBuffer<uint> Assets;
+// Flat array of asset radiuses in all groups. Radiuses are uint16, so unpacking is needed
+StructuredBuffer<uint> AssetRadiuses;
+// Flat array of asset probabilities in all groups. Look at Look at FGenDescription::FAssetGroup for more info.
+StructuredBuffer<float> AssetProbabilities;
+// Number of assets in group. Those are also uint16 packed.
+StructuredBuffer<uint> NumAssetsPerGroup;
+// Index into Flat array for given group. uint16.
+StructuredBuffer<uint> FlatArrayOffsetPerGroup;
+
+StructuredBuffer<float2> SpawnPoints;
+int NumSpawnPoints;
+uint NumThreadsPerAxis;
+
+// Size of one side of the output texture
+uint SizeSide;
+
+uint PriorityRadius;
+
+float InvSize;
+
+float DitherUVScale;
+
+uint RandSeed;
+
+static const float TAU = 6.28318530718;
+
+// Get uint16 from buffer of packed uint32
+#define GETFROMPACKED(Buf, Index) ((Index % 2 == 0) ? Buf[floor(float(Index) / 2.0)] & 0xFFFF : Buf[floor(float(Index) / 2.0)] >> 16)
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void SpeciesAssets(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint Idx = DispatchId.x + DispatchId.y * NumThreadsPerAxis;
+
+	if (Idx >= NumSpawnPoints)
+	{
+		return;
+	}
+
+	const float2 SpawnPoint = SpawnPoints[Idx];
+	
+	const uint2 Texel = SpawnPoint;
+	const float2 UV = SpawnPoint * InvSize;
+
+#if WITH_GROUP_TEXTURE
+	const float SampledGroup = GroupTexture.SampleLevel(LinSampler, UV, 0);
+#else
+	const float SampledGroup = InGroup;
+#endif
+	const float GroupIndex = abs(float(NumGroups) * SampledGroup);
+	const uint Group = clamp(floor(GroupIndex), 0, NumGroups - 1);
+
+	// Select asset from group
+	uint Asset = 0xFFFF;
+	int AssetRadius = 0;
+	{
+		const float Rand = frac(Noise::Noise2D(RandSeed + Idx));
+		const uint NumAssets = GETFROMPACKED(NumAssetsPerGroup, Group);
+		const uint FlatArrayOffset = GETFROMPACKED(FlatArrayOffsetPerGroup, Group);
+
+		// Check in which asset probability range we ended up in
+		float RangeMin = 0.0;
+		float RangeMax = 0.0;
+		for (uint AssetIndex = 0; AssetIndex < NumAssets; ++AssetIndex)
+		{
+			const uint AssetFlatIndex = FlatArrayOffset + AssetIndex;
+			RangeMax += AssetProbabilities[AssetFlatIndex];
+			if (Rand >= RangeMin && Rand <= RangeMax)
+			{
+				Asset = GETFROMPACKED(Assets, AssetFlatIndex);
+				AssetRadius = int(GETFROMPACKED(AssetRadiuses, AssetFlatIndex));
+				break;
+			}
+			RangeMin += AssetProbabilities[AssetFlatIndex];
+		}
+	}
+	AssetRadius = max(1, AssetRadius);
+
+	const float Growth = GrowthTexture.SampleLevel(LinSampler, UV, 0);
+	// We scale and wrap Dither texture since it's resolution is too small for larger landscapes.
+	const float Dither = DitherTexture.SampleLevel(PointSampler, UV * DitherUVScale, 0);
+
+	bool bPassed = Growth > Dither;
+
+	for (int x = -AssetRadius; x <= AssetRadius && bPassed; ++x)
+	{
+		for (int y = -AssetRadius; y <= AssetRadius && bPassed; ++y)
+		{
+			const int2 Offset = int2(x, y);
+			const uint2 CollisionTexel = clamp(int2(Texel) + Offset, int2(0, 0), int2(SizeSide.xx));
+
+			if (PriorityTexture[CollisionTexel] > 0)
+			{
+				bPassed = false;
+			}
+		}
+	}
+
+	if (!bPassed)
+	{
+		OutAsset[Idx] = INVALID_ASSET;
+		return;
+	}
+
+	OutAsset[Idx] = Asset;
+
+#if WITH_PRIORITY_WRITE
+	for (uint Radius = 1; Radius < PriorityRadius; ++Radius)
+	{
+		const uint Steps = TAU * Radius * 2;
+		for (uint Step = 0; Step < Steps; ++Step)
+		{
+			const float Angle = TAU * (float(Step) / Steps);
+			const int2 CirclePos = int2(float2(cos(Angle), sin(Angle)) * Radius);
+			OutPriority[int2(Texel) + CirclePos] = 1;
+		}
+	}
+#endif // WITH_PRIORITY_WRITE
+}

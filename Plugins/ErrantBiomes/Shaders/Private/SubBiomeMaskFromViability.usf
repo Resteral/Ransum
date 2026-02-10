@@ -1,0 +1,16 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> SubBiomeMask;
+Texture2D<float> SubBiomeViability;
+Texture2D<float> BiomeSubBiomeMaxViability;
+Texture2D<float> BiomeMask;
+
+[numthreads(NUM_THREADS_X, NUM_THREADS_Y, 1)]
+void Main(const uint3 DispatchId : SV_DispatchThreadID)
+{
+	const uint2 Texel = DispatchId.xy;
+	const float Viability = SubBiomeViability[Texel];
+	const float ViabilityMax = BiomeSubBiomeMaxViability[Texel];
+	const float Biome = BiomeMask[Texel];
+	SubBiomeMask[Texel] = (Biome > 0.0) && (Viability == ViabilityMax) ? 1.0 : 0.0;
+}
