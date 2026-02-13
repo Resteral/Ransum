@@ -36,14 +36,6 @@
 			"Enabled": false
 		},
 		{
-			"Name": "CityBLD",
-			"Enabled": true
-		},
-		{
-			"Name": "RoadBLD",
-			"Enabled": true
-		},
-		{
 			"Name": "ErrantBiomes",
 			"Enabled": false
 		},
